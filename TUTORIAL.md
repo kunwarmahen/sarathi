@@ -2731,6 +2731,12 @@ Yantra's own page shows a **carry on / leave it** bar. A schedule that
 was running carries itself on if the restart came soon after it started;
 otherwise its logbook says *interrupted*.
 
+**What your house did.** Send `/brief`: what ran overnight that nobody
+typed, what's still due today, how many watches are looking and which
+stopped, what was kept about you, and what the day's model use was. No
+model writes it, so it's free. `/brief every morning` sends it each day
+at 7:30 (or `/brief every morning 6:45`).
+
 **Why did it do that?** Send `/why` on Telegram or in the home page's
 chat after something happens that nobody typed (the heat came on, a
 message arrived): it says which of your schedules or watches started it,
