@@ -2737,6 +2737,12 @@ stopped, what was kept about you, and what the day's model use was. No
 model writes it, so it's free. `/brief every morning` sends it each day
 at 7:30 (or `/brief every morning 6:45`).
 
+**Questions you keep asking.** Ask the same thing on three different
+days ("what's the temperature outside", most evenings) and one line
+under the answer offers to make it a schedule at the time you usually
+ask. `/repeats yes 1` makes it; `/repeats no 1` and it's never offered
+again. `/repeats` lists what's waiting.
+
 **Why did it do that?** Send `/why` on Telegram or in the home page's
 chat after something happens that nobody typed (the heat came on, a
 message arrived): it says which of your schedules or watches started it,
