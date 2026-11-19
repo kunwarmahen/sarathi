@@ -2731,6 +2731,13 @@ Yantra's own page shows a **carry on / leave it** bar. A schedule that
 was running carries itself on if the restart came soon after it started;
 otherwise its logbook says *interrupted*.
 
+**Why did it do that?** Send `/why` on Telegram or in the home page's
+chat after something happens that nobody typed (the heat came on, a
+message arrived): it says which of your schedules or watches started it,
+what let each step happen (your yes, a standing rule, or that this agent
+may act without asking), and what it seems to have gone by about you.
+`/why 2` is the one before.
+
 **Seeing what went wrong, step by step.** When an answer isn't right,
 look at what the agent actually did. Send `/steps` in the chat for your
 last turn: each tool, what it was given, what came back, how long it
