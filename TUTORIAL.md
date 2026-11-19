@@ -1024,8 +1024,16 @@ connect their own Gmail from their phone by sending `/connect gmail` to
 the bot. Their sign-ins are kept on your computer, in a folder of their
 own, so you could read them. Tell them that.
 
-**For a child.** On their **Change** form in **Settings → People**,
-three boxes besides the allowance:
+**For a child, the quick way.** At the top of their **Change** form,
+**Who they are** → *A child*, and Save. That's 7 am to 9 pm, 60 messages
+and $1 a day, and every change their agent wants comes to you as a
+question. The values show greyed in their boxes, marked *(the child's)*;
+type in a box to change just that one (an earlier bedtime, say). *A
+guest* is for a visitor: their agents can look things up and never
+change anything, 30 messages and $0.25 a day.
+
+**For a child, box by box.** The same form, three boxes besides the
+allowance:
 
 * **Hours their agents answer**: `07:00-21:00`, on their clock (see
   *Their time zone*, below). Outside them they're told *"I'm not answering now -- your hours

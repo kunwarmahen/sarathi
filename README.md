@@ -1482,7 +1482,8 @@ links and sessions only as hashes, in `~/.local/share/sarathi/people.json`.
 **Every setting, on the page.** **Settings** (from your name at the foot of the list) changes
 every file you'd otherwise edit by hand, in tabs: **People** (Dvara's
 actors file: who, which agents, accounts, allowance, Telegram ids, and
-anyone who messaged the bot unlisted; for a child, the hours their
+anyone who messaged the bot unlisted; *Who they are* (a child or a
+guest fills in the safe settings, Dvara's notes/87); for a child, the hours their
 agents answer, messages a day, and who says yes to their changes,
 Dvara's notes/61; for someone far away, their own time zone, Dvara's
 notes/66), **Household** (what every agent is told whoever it's

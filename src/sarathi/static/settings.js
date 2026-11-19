@@ -187,13 +187,18 @@ function drawPeopleTab() {
     const agents = p.agents ? p.agents.join(", ") : "every agent";
     const accounts = p.setu === "none" ? "no accounts" : p.setu === "own" ? "their own accounts"
       : `accounts in ${p.setu}${p.setu_manage ? " (may change them)" : ""}`;
-    const bits = [agents, accounts,
+    // a role's values count as theirs here (Dvara fills them in), the boxes stay blank
+    const eff = (k) => p[k] ?? (p.role_fills || {})[k];
+    const bits = [p.role && p.role !== "adult" ? `a ${p.role}` : null, agents, accounts,
                   p.connectors ? `only ${p.connectors.join(", ")}` : null,
-                  p.max_usd_per_day != null ? `$${p.max_usd_per_day} a day` : "no daily limit",
-                  p.hours ? `answers ${p.hours}` : null,
+                  eff("max_usd_per_day") != null ? `$${eff("max_usd_per_day")} a day` : "no daily limit",
+                  eff("hours") ? `answers ${eff("hours")}` : null,
                   p.zone ? `on ${p.zone} time` : null,
-                  p.max_turns_per_day != null ? `${p.max_turns_per_day} messages a day` : null,
-                  p.approver ? `${p.approver} says yes to changes` : null,
+                  eff("max_turns_per_day") != null ? `${eff("max_turns_per_day")} messages a day` : null,
+                  eff("permissions") === "read_only" ? "only looks, never changes anything" : null,
+                  p.approver ? `${p.approver} says yes to changes`
+                    : p.role === "child" && owner && p.id !== owner ? `${owner} says yes to changes`
+                    : null,
                   p.trusted ? `trusts ${p.trusted.join(", ")}` : null,
                   p.speak === "off" ? "answers not read aloud"
                     : p.speak === "always" ? "every answer read aloud" : null,
@@ -222,6 +227,14 @@ function personForm(p, isNew) {
   const shared = ownerSetu && !["own", "none"].includes(ownerSetu) ? ownerSetu
     : "~/.local/state/setu";
   const name = text(p.id || "", { autocapitalize: "none", placeholder: "priya" });
+  // Dvara's role =: a child's or a guest's safe settings in one word. It
+  // fills only the boxes left blank, and its values show in them greyed.
+  const role = pick([["", "Set everything by hand"], ["adult", "An adult"],
+                     ["child", "A child: 7 am to 9 pm, 60 messages and $1 a day, you say yes to changes"],
+                     ["guest", "A guest: looks, never changes anything, 30 messages and $0.25 a day"]],
+                    p.role || "");
+  const rf = p.role_fills || {};
+  const theRoles = (k) => rf[k] != null ? `${rf[k]} (the ${p.role}'s)` : null;
   const allAgents = check(!p.agents);
   const agentBoxes = d.agents.map((a) => {
     const c = check(p.agents ? p.agents.includes(a.name) : false);
@@ -238,18 +251,21 @@ function personForm(p, isNew) {
   const sites = text((p.connectors || []).join(", "), { autocapitalize: "none",
                                                          placeholder: "every one their agents ask for" });
   const rung = pick(Object.entries(RUNGS), p.permissions || "");
-  const day = text(p.max_usd_per_day ?? "", { inputmode: "decimal", placeholder: "no limit" });
+  const day = text(p.max_usd_per_day ?? "", { inputmode: "decimal",
+                                             placeholder: theRoles("max_usd_per_day") || "no limit" });
   const turn = text(p.max_usd_per_turn ?? "", { inputmode: "decimal", placeholder: "the agent's own" });
   const receipt = pick([["", "Nothing"], ["cost", "What it cost"], ["remaining", "What's left today"]],
                        p.receipt || "");
-  const hours = text(p.hours || "", { placeholder: "every hour (or 07:00-21:00)" });
+  const hours = text(p.hours || "", { placeholder: theRoles("hours")
+                                                  || "every hour (or 07:00-21:00)" });
   // Dvara's zone =: their clock, for someone who isn't where this computer
   // is. The browser knows every zone's name; Dvara checks the one typed.
   const zone = text(p.zone || "", { autocapitalize: "none", list: "zones",
                                     placeholder: "this computer's" });
   const zones = h("datalist", { id: "zones" }, ...(Intl.supportedValuesOf
     ? Intl.supportedValuesOf("timeZone") : []).map((z) => h("option", { value: z })));
-  const turns = text(p.max_turns_per_day ?? "", { inputmode: "numeric", placeholder: "no limit" });
+  const turns = text(p.max_turns_per_day ?? "", { inputmode: "numeric",
+                                                 placeholder: theRoles("max_turns_per_day") || "no limit" });
   const approver = pick([["", "They do"], ...d.people.filter((x) => x.id !== p.id)
                            .map((x) => [x.id, x.id + (x.id === sets.data.sarathi.dvara?.owner
                                                       ? " (you)" : "")])],
@@ -289,7 +305,7 @@ function personForm(p, isNew) {
       : agentBoxes.map((l) => l.querySelector("input")).filter((c) => c.checked)
           .map((c) => c.dataset.agent);
     save(`/api/settings/person/${encodeURIComponent(who)}`, {
-      agents, setu: setu.value, setu_manage: setu.value !== "own" && setu.value !== "none"
+      role: role.value || null, agents, setu: setu.value, setu_manage: setu.value !== "own" && setu.value !== "none"
         && manage.checked,
       connectors: setu.value === "none" || !listOf(sites).length ? null : listOf(sites),
       permissions: rung.value || null, max_usd_per_day: numOr(day),
@@ -306,6 +322,8 @@ function personForm(p, isNew) {
   return h("article.card.form", {},
     isNew ? field("Name", name, "The name they sign in with. Letters, numbers, - and _.")
           : h("h3", {}, p.id),
+    field("Who they are", role, "A child or a guest fills in the safe settings below for " +
+          "you; anything you type in a box wins over it. A child's questions come to you."),
     h("div.field", {}, h("span.label", {}, "Agents they may use"),
       h("label.inline", {}, allAgents, " Every agent"), h("div.checks", {}, ...agentBoxes)),
     field("Accounts their agents use", setu),
@@ -314,7 +332,8 @@ function personForm(p, isNew) {
           "gmail, google, amazon, or a server of their own by its name. Their agents use " +
           "only these, and /connect signs them in to only these. Blank: every one their " +
           "agents ask for."),
-    field("Asking before changes", rung),
+    field("Asking before changes", rung,
+          rf.permissions ? `The ${p.role}'s: ${RUNGS[rf.permissions]}. Pick one to change it.` : null),
     field("Daily allowance (US dollars)", day),
     field("Most per message (US dollars)", turn),
     field("Under each answer", receipt),

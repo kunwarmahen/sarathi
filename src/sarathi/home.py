@@ -1388,10 +1388,13 @@ def _handler(server: HomeServer):
                         said = f"{name} removed, and signed out everywhere."
                     else:
                         fields = {k: v for k, v in body.items() if k != "remove"}
-                        if config.door and config.door.yolo and not fields.get("permissions"):
+                        if (config.door and config.door.yolo and not fields.get("permissions")
+                                and fields.get("role") not in ("child", "guest")):
                             # Dvara reads a person with no setting as "no
                             # ceiling of their own": under --yolo that is
                             # whatever their agent says. Written as asked.
+                            # A child's or a guest's role fills its own rung
+                            # (a guest's is read only): "ask" here would undo it.
                             fields["permissions"] = "ask"
                         editing.dvara(config, ["person", name], fields)
                         said = f"{name} saved. Dvara uses it from their next message."

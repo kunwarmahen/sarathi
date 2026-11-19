@@ -63,3 +63,14 @@ def test_a_person_saved_with_no_setting_is_written_as_asked(owner_page):  # noqa
 def test_with_the_switch_off_a_person_is_sent_as_the_form_said(owner_page):  # noqa: F811
     send(owner_page, "/api/settings/person/priya", {"agents": ["greeter"]})
     assert "permissions" not in json.loads(heard(owner_page)[-1]["stdin"])
+
+
+def test_a_child_or_guest_keeps_its_roles_rung_under_yolo(owner_page):  # noqa: F811
+    # a guest's role is read only; writing "ask" for a blank box would undo it
+    path = settings_mod.settings_path()
+    path.write_text(path.read_text().replace("yolo = false", "yolo = true"))
+    for role in ("guest", "child"):
+        send(owner_page, "/api/settings/person/sam", {"role": role, "permissions": None})
+        assert json.loads(heard(owner_page)[-1]["stdin"]).get("permissions") is None
+    send(owner_page, "/api/settings/person/sam", {"role": "adult"})
+    assert json.loads(heard(owner_page)[-1]["stdin"])["permissions"] == "ask"
