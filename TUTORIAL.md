@@ -2340,8 +2340,10 @@ From then on each backup ends with *copied to pi.local:sarathi-backups*.
 If the Pi is off or turns the key away, you'll see *NOT COPIED to
 pi.local:sarathi-backups:* and why, with the fix (*"`ssh-copy-id
 pi.local` once"*); the backup itself is still made here. A folder here
-works too (`--copy-to /media/you/second-disk`). Old copies there aren't
-removed: that computer's copies are yours to keep or delete. Each file
+works too, a USB disk say (`--copy-to /media/you/second-disk
+--copy-keep 3` keeps the newest 3 there; without `--copy-keep`, all).
+Another computer's old copies aren't removed: those are yours to keep or
+delete. Each file
 is safe to put anywhere: without the passphrase it's noise.
 
 **Does it come back?** A backup you've never opened is a hope. Once a
@@ -2428,6 +2430,14 @@ house. The program that does it is **Vaani**; it answers through Dvara
    says *Vaani is listening (kitchen)*.
 6. **Talk to it.** *"Okay Nabu… what's on my calendar tomorrow?"* The
    ring spins while your helper works, then the puck says the answer.
+   * **Timers, the time, the temperature:** *"set a timer for ten
+     minutes"*, *"how long is left?"*, *"cancel the timer"*, *"what time is
+     it?"*, *"what's the temperature outside?"*, *"say that again"*. The
+     puck answers these itself in about a second, without waiting for
+     your helper, and rings when a timer ends until you press its button
+     or say *"stop"*. Say it on its own: with anything more, it goes to
+     your helper. The temperature needs a Prahari reading called
+     `outside-temp`. (More in Vaani's TUTORIAL, Step 6.)
    * **It asks you something back?** Just reply: the puck listens again
      by itself, no wake word.
    * **The next question, no wake word:** tick **Follow-up questions** on
@@ -2451,8 +2461,8 @@ house. The program that does it is **Vaani**; it answers through Dvara
      **PINs**; until you do, those steps are asked on your phone.
    * **A long job** (more than a minute): the puck says it's still
      working and goes quiet, then says the answer when it's ready.
-     Every question is in the home page's list of conversations (🔊)
-     from the moment you ask it.
+     Every question your helper gets is in the home page's list of
+     conversations (🔊) from the moment you ask it.
    * **The wake word** is chosen per puck in **Settings → Vaani**:
      *Okay Nabu*, *Hey Jarvis* or *Hey Mycroft*. (Hey Jarvis switched on
      but never woke our puck; if one doesn't work, go back.)
@@ -2668,8 +2678,11 @@ sarathi doctor
 Or on the home page: **Settings → Check → Check everything**. Red needs
 fixing, amber is worth a look, green is fine. A voice you listed for
 answers read aloud that Dvara doesn't have (never fetched, or added
-after the image was built) is amber, with the line that fetches it. It changes nothing by
-itself. Under a line the page can fix, there's a button (**Start
+after the image was built) is amber, with the line that fetches it. So is
+a kept test that failed last night, named by its question, and a site
+read through a browser (Yahoo, say) that had you signed out. It changes nothing by
+itself. With **Check every morning at** on, you're told each new thing
+once, and once a week what has been wrong for a week or more. Under a line the page can fix, there's a button (**Start
 everything again**, **Rebuild and restart**, **Bring it back**, **Open
 Setu's page**). Other fixes, like opening the firewall, you type.
 

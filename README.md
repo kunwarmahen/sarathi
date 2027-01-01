@@ -391,11 +391,16 @@ Settings → Sarathi has it under *The rest* (on/off) and *Ports*
   people mix languages), and after how many quiet minutes its conversations start over, through
   `vaani puck`, which writes vaani.toml itself.
 
+Timers, the time, the date, the temperature outside and "say that
+again" the puck answers itself, with no model
+([Vaani's notes/08](https://github.com/kunwarmahen/vaani/blob/main/notes/08-the-fast-lane.md)).
+The rest goes to the agent.
+
 At the puck, your agent's questions are asked out loud: a yes counts in
 the asker's voice once the puck knows it, and buying, sending, or
 acting on what a web page said needs their spoken PIN (Dvara's waiting
 questions say which, as `always_ask`). A long job is finished by the
-puck saying the answer when it's ready, and every question is in the
+puck saying the answer when it's ready, and every question to an agent is in the
 home page's list of conversations, marked 🔊, as soon as it's asked.
 
 ### Every page on your home network: `[house]`
@@ -956,7 +961,11 @@ What goes into the containers:
   Prahari, Vidhi and Vaani when their checkouts are beside Sarathi's). They call each
   other as programs, so each container needs all of them. `sarathi image` builds
   it from the **committed** code of the checkouts beside Sarathi, and
-  names any uncommitted changes it left out.
+  names any uncommitted changes it left out. It keeps the image it
+  replaced as `sarathi:previous` (for `sarathi rollback`) and removes only
+  older images of Sarathi's own. uv, adb and every project's packages are
+  at fixed versions, so a rebuild changes what a commit changed
+  ([notes/41](notes/41-the-same-house-each-time.md)).
 * **A browser, and the wall around a connector.** Google Chrome at
   `/usr/bin/google-chrome`, where a desktop has it, so the Amazon and X
   profiles Setu already recorded open with the browser that wrote them;
@@ -1135,8 +1144,9 @@ $ sarathi doctor
 
 Every line comes from the program that knows: each sibling's own
 `status --json` (Setu's stopped sign-ins and the day a Google sign-in
-in Testing will end, and since when a connection's server hasn't
-answered, Samay's failed runs of the
+in Testing will end, a site that had you signed out, and since when a
+connection's server hasn't answered, Yantra's kept tests that failed last
+night, Samay's failed runs of the
 last day, Sparsh's phones and the iPhone's signature, Yantra's model and
 how many tokens it really holds, Dvara's problems and whether it can
 read answers aloud in every voice `[dvara] voices` asks for), what `up` started,
@@ -1150,7 +1160,7 @@ Prahari paused by itself ([notes/36](notes/36-the-bad-days-the-doctor-sees.md)).
 look, **green** is fine. It changes nothing, and exits 1 when anything
 is red. `--json` prints `sarathi.doctor.v1`. The same check is a
 **Check** tab in the home page's Settings
-([notes/28](notes/28-the-doctor.md)).
+([notes/28](notes/28-the-doctor.md), [notes/40](notes/40-what-stays-broken.md)).
 
 On that tab a line gets a button when the page can already do its fix:
 **Start everything again** (a stopped piece), **Rebuild and restart**
@@ -1162,7 +1172,8 @@ to type. **Check every morning at** asks Samay, once, for a schedule on
 its doctor road at the time in the box beside it (07:30 unless changed;
 another time later moves it, the old schedule removed and a new one
 made, since Samay has no edit for a time): it asks the doctor with a key that opens that one
-answer and nothing else, and tells you only what's newly wrong (Samay's
+answer and nothing else, and tells you only what's newly wrong, and every
+seventh day what has been wrong for a week or more (Samay's
 notes/09). Both it and **Back up every night** ask `GET
 /api/schedules/house` when the tab opens and say so on the button once
 Samay has the schedule, with the answer to a press beside it; any other
@@ -1608,6 +1619,8 @@ src/sarathi/
                 usage file) beside Smritikosh's own calls, by day; a day
                 against [usage] day_usd / day_minutes, the Model use today
                 card  (notes/38)
+  rollback.py   sarathi rollback: the image before this one swapped in, what
+                changes by commit, and why not past memory's new tables  (notes/42)
   drill.py      sarathi backup drill: the newest backup opened in a throwaway
                 folder and its memories restored into a throwaway database,
                 counted, both removed (notes/37)
@@ -1671,14 +1684,14 @@ src/sarathi/
                 --full, Neo4j, MongoDB, Redis; its dashboard built and
                 started; its line in status, its card on the home page  (notes/13)
   Containerfile one image, every program, a browser and bubblewrap  (notes/05)
-  cli.py        sarathi init | dvara | phone | smritikosh | road | image | up | down |
+  cli.py        sarathi init | dvara | phone | smritikosh | road | image | rollback | up | down |
                 status [--json] | doctor | version | backup [list|delete|set|drill] |
                 restore | usage | host-address | home | invite | people
 tests/
   test_status.py  test_config.py  test_up.py  test_podman.py  test_door.py  test_home.py
   test_pages_up.py  test_phone.py  test_phones_named.py  test_names.py  test_smritikosh.py  test_people.py
   test_house.py  test_prahari.py  test_doctor.py  test_backup.py  test_version.py
-  test_drill.py  test_usage.py  test_house_day.py
+  test_drill.py  test_usage.py  test_house_day.py  test_rollback.py
 ```
 
 ## Status
