@@ -864,3 +864,22 @@ def test_sparshs_page_is_a_container_that_sees_the_phones_yantras_page_sees(host
 
 def test_no_phone_no_sparsh_page(host, world):
     assert "sarathi-sparsh.container" not in podman.units(PAGES)
+
+
+def test_the_home_page_restarts_when_sarathis_code_is_newer_than_it(host, world, monkeypatch):
+    """Left running over a `git pull`, it mixed old code with new: Check
+    answered 500. And its own Rebuild button runs this `up`, which must
+    outlive the restart."""
+    house = Config("ollama", road="podman", pages=Pages(on=True))
+    assert "KillMode=process" in podman.home_unit(house)
+    host.answers[("systemctl", "--user", "is-active")] = subprocess.CompletedProcess(
+        [], 0, "", "")
+    podman.install(podman.units(house))
+    podman.install_home(podman.home_unit(house))
+    stops = ("systemctl", "--user", "stop", "sarathi-home.service")
+    for when, restarted in (("@4102444800", 0), ("n/a", 0), ("@1000", 1)):
+        host.answers[("systemctl", "--user", "show")] = subprocess.CompletedProcess(
+            [], 0, when + "\n", "")
+        lines, _ = podman.up(house)
+        assert host.said(*stops) == restarted
+        assert any("its code changed" in line for line in lines) == bool(restarted)

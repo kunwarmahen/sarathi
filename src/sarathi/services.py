@@ -952,6 +952,24 @@ def _remember(name: str, **more: Any) -> None:
     path.write_text(json.dumps({**json.loads(path.read_text()), **more}))
 
 
+def code_newer(started: float | None) -> bool:
+    """Whether a file of Sarathi's own changed after ``started``: the home
+    page's server loads some of its code as it needs it, so one left running
+    over a `git pull` mixes old code with new (Check answered 500)."""
+    if started is None:
+        return False
+    return any(path.stat().st_mtime > started
+               for path in Path(__file__).parent.rglob("*")
+               if path.is_file() and "__pycache__" not in path.parts)
+
+
+def started_at(record: dict[str, Any]) -> float | None:
+    try:
+        return datetime.fromisoformat(record["started"]).timestamp()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def up(config: Config, found: dict[str, Found]) -> tuple[list[str], bool]:
     """Start what is not already running; lines to print, and whether all is well."""
     services, lines = plan(config, found)
@@ -964,6 +982,11 @@ def up(config: Config, found: dict[str, Found]) -> tuple[list[str], bool]:
             # started with other words (memory switched, say): start again
             stop(service.name, record)
             lines.append(f"{service.name:<{WIDTH}} restarting with the new settings")
+            record = None
+        if (service.name == "sarathi" and record and alive(record["pid"])
+                and code_newer(started_at(record))):
+            stop(service.name, record)
+            lines.append(f"{service.name:<{WIDTH}} restarting: its code changed")
             record = None
         if record and alive(record["pid"]):
             address = record.get("address") or record["url"]

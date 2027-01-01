@@ -941,7 +941,9 @@ On this road `up` writes Quadlet units (`sarathi-samay`, `sarathi-yantra`,
 and `sarathi-dvara` when Dvara is on) into
 `~/.config/containers/systemd/`, and systemd starts them. When
 `sarathi.toml` changes a unit, or `sarathi image` built a newer image,
-`up` restarts what's affected and leaves the rest running. They come back on their own after a crash, and they start again
+`up` restarts what's affected and leaves the rest running. The home
+page's server runs from the checkout, so `up` restarts it when Sarathi's
+own code is newer than it is. They come back on their own after a crash, and they start again
 when you log in. `sarathi down` stops them (each under podman's small init,
 so a page that doesn't catch SIGTERM still stops at once and its unit
 reads stopped, not failed; [notes/03](notes/03-two-containers-one-clock.md));

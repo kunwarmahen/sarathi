@@ -150,3 +150,16 @@ def test_on_one_window_address_setus_page_listens_there_too_and_the_door_links_t
         f"http://100.101.102.103:{ports['setu']}/"
     # Amazon from a person's page: the window link opens on their phone too
     assert seen(stage, "setu")["env"]["SETU_WINDOW_HOST"] == "100.101.102.103"
+
+
+def test_the_home_page_alone_restarts_when_sarathis_code_changed(stage, monkeypatch, capsys):
+    from sarathi import services
+
+    pages_on(stage)
+    assert run(capsys, "up")[0] == 0
+    before = services.records()
+    monkeypatch.setattr(services, "code_newer", lambda started: started is not None)
+    code, out = run(capsys, "up")
+    after = services.records()
+    assert code == 0 and "restarting: its code changed" in out
+    assert {n for n in after if after[n]["pid"] != before[n]["pid"]} == {"sarathi"}

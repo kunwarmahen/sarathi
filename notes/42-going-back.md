@@ -26,3 +26,18 @@ goes back without memory.
 forget, so the line stays amber until you go forward or build again. It
 has no Rebuild button while the code is still what the bad image was
 built from: that would only bring the bad image back.
+
+## The home page's server
+
+The first day of this also broke Check for an hour. The home page's
+server runs from the checkout and loads some of its code only when
+needed, so the one started before the change met half of it and answered
+500.
+
+**`up` RESTARTS IT WHEN SARATHI'S CODE IS NEWER THAN IT IS.** By the
+files' times, so an edit not yet committed counts too.
+
+**AND `up` OUTLIVES IT.** The page's own Rebuild button runs `up`.
+systemd stops everything a service started along with it, so that `up`
+would have stopped itself halfway, with the page down. The unit says
+`KillMode=process` now: only the server stops.

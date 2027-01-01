@@ -1433,7 +1433,11 @@ def setu_window_lines(config: Config, shown: tuple[str, str, str] | None = None)
 
 
 def home_unit(config: Config) -> str | None:
-    """The home page's user service, or None when the pages are off."""
+    """The home page's user service, or None when the pages are off.
+
+    KillMode=process: its buttons run `sarathi up`, which may restart this
+    very service; systemd would otherwise stop that `up` along with it, and
+    leave the page down."""
     if not config.pages.on:
         return None
     env = "".join(f"Environment={k}={v}\n" for k, v in (
@@ -1448,6 +1452,7 @@ After={UNITS['yantra']}.service
 [Service]
 ExecStart={sarathi_program()} home --port {config.pages.home_port}{house}
 {env}Restart=on-failure
+KillMode=process
 
 [Install]
 WantedBy=default.target
@@ -1595,6 +1600,13 @@ def retire_old() -> list[str]:
 def active(unit: str) -> bool:
     return run(["systemctl", "--user", "is-active", "--quiet", f"{unit}.service"]
                ).returncode == 0
+
+
+def started_at(unit: str) -> float | None:
+    """When a unit last started; None when systemd doesn't say."""
+    said = run(["systemctl", "--user", "show", f"{unit}.service", "--timestamp=unix",
+                "--property=ActiveEnterTimestamp", "--value"]).stdout.strip()
+    return float(said[1:]) if said[:1] == "@" and said[1:].isdigit() else None
 
 
 def speaks_http(url: str, timeout: float = 1.0) -> bool:
@@ -1782,6 +1794,10 @@ def up(config: Config) -> tuple[list[str], bool]:
             # in a container already running
             run(["systemctl", "--user", "stop", f"{unit}.service"])
             lines.append(f"{name:<{WIDTH}} restarting: the image changed  (unit {unit})")
+        elif name == "sarathi" and active(unit) and services.code_newer(started_at(unit)):
+            # it runs from the checkout, which a `git pull` changes under it
+            run(["systemctl", "--user", "stop", f"{unit}.service"])
+            lines.append(f"{name:<{WIDTH}} restarting: its code changed  (unit {unit})")
         if active(unit):
             address = _address(config, name, url)
             lines.append(f"{name:<{WIDTH}} already running {place(name, address, owner)}  "
