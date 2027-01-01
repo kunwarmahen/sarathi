@@ -78,7 +78,7 @@ const jobOf = (p) => JOBS[p.name] || p.title;
 // is told where the house is and what the menu says, never another
 // program's key: its menu comes back here as "#open=vidhi", and this page,
 // which has the keys, sends you on (openAsked).
-const HAS_MENU = new Set(["samay", "prahari", "vidhi", "setu", "vaani", "sparsh"]);
+const HAS_MENU = new Set(["samay", "prahari", "vidhi", "setu", "vaani", "sparsh", "dvara"]);
 let menuNow = "";
 
 const openOf = (p) => !HAS_MENU.has(p.name) ? p.open

@@ -1590,7 +1590,7 @@ only what matches what you type, and a ticked tool stays ticked while
 hidden),
 **Rules** (Dvara's standing answers, each with an optional *Until* day
 after which it asks again; every standing yes together is on Dvara's
-page, *Who may do what unasked*), **Accounts** (Setu's settings,
+page, tab *Who may do what*), **Accounts** (Setu's settings,
 each added site's rules, and which tools of each MCP server of your own
 only read), **Sarathi** (this file: the model and the one standing by
 when it doesn't answer, Dvara and its bot, the house address, ntfy, road,

@@ -802,14 +802,14 @@ def test_a_program_with_the_menu_is_told_where_the_house_is_and_no_other_key():
         {part} let menuNow = "yantra:Workbench,samay:Schedules"; {rest}
         console.log(openOf({{ name: "samay", open: "http://127.0.0.1:8780/#token=its-own" }}));
         console.log(openOf({{ name: "samay", open: "http://127.0.0.1:8780/" }}));
-        console.log(openOf({{ name: "dvara", open: "http://127.0.0.1:8785/#token=its-own" }}));
+        console.log(openOf({{ name: "yantra", open: "http://127.0.0.1:8760/#token=its-own" }}));
         """], capture_output=True, text=True, timeout=20)
     assert done.returncode == 0, done.stderr
     keyed, plain, other = done.stdout.split()
     house = "house=http%3A%2F%2F127.0.0.1%3A8790&menu=yantra%3AWorkbench%2Csamay%3ASchedules"
     assert keyed == "http://127.0.0.1:8780/#token=its-own&" + house
     assert plain == "http://127.0.0.1:8780/#" + house
-    assert other == "http://127.0.0.1:8785/#token=its-own"      # no menu there yet
+    assert other == "http://127.0.0.1:8760/#token=its-own"      # no menu there yet
 
 
 def test_the_worker_parses_and_keeps_nothing():

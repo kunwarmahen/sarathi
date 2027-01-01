@@ -744,8 +744,8 @@ ticked stays ticked while it's hidden. Under each agent, *Skills its
   agent orders. A rule with an **Until** day stops answering after that
   day, and you're asked again. To see every standing yes in the house
   together (rules, each person's rung, what each schedule and watch may
-  use, and how often each was used), open Dvara's page from *House*
-  and scroll to *Who may do what unasked*, or type `dvara grants`.
+  use, and how often each was used), open **Household** in the
+  menu and its tab **Who may do what**, or type `dvara grants`.
 * **Accounts**: Setu's settings, and the rules of each site you added.
 * **Sarathi**: the model (and *When it doesn't answer*, a model standing
   by), Dvara and its bot, notices on phones, your phone, the model that
@@ -2835,7 +2835,8 @@ may act without asking), and what it seems to have gone by about you.
 look at what the agent actually did. Send `/steps` in the chat for your
 last turn: each tool, what it was given, what came back, how long it
 took, and who said yes. On Yantra's page, every answer has a **steps**
-link. Dvara's page and Samay's page have a **Steps** button on each run.
+link. In **Household**, each turn under **What they did** has **Step by
+step**. In **Schedules**, each run has **Steps**.
 To report a bug, Yantra's page and Dvara's page (for your own runs) make
 a file of it. It holds what the tools read, so look before you send it.
 
