@@ -65,6 +65,7 @@ def probes(**kw) -> doctor.Probes:
                          counts=kw.get("counts", lambda: Path(tempfile.mkdtemp()) / "c.json"),
                          drilled=lambda: kw.get("drilled", {"at": NOW - 86400, "ok": True,
                                                              "memories": 84, "places": 20}),
+                         tests=lambda: kw.get("tests"),
                          # never this computer's address, nor its usage file
                          host=lambda: kw.get("host", {"now": "10.0.0.5", "told": "10.0.0.5"}),
                          usage=kw.get("usage", lambda c: (QUIET_DAY, QUIET_DAY)),
@@ -419,6 +420,107 @@ class TestWhatsNewSinceTheLastMorning:
         assert doctor.news(first, told)["news"]["new"] == []
         fixed = doctor.news(doctor.report(lines()), told)["news"]
         assert fixed["new"] == [] and [x["about"] for x in fixed["gone"]] == ["dvara"]
+
+
+    def test_what_stays_wrong_is_said_again_once_a_week(self, tmp_path):
+        told, day = tmp_path / "told.json", 86400
+        bad = doctor.report(lines(started=[{"name": "dvara", "alive": False, "log": []}]))
+        said = [doctor.news(bad, told, NOW + n * day)["news"] for n in range(16)]
+        assert [n for n, x in enumerate(said) if x["new"]] == [0]
+        assert [n for n, x in enumerate(said) if x["still"]] == [7, 14]
+        assert said[7]["still"][0]["about"] == "dvara" and said[7]["still"][0]["days"] == 7
+
+    def test_a_younger_trouble_waits_and_a_fixed_one_starts_over(self, tmp_path):
+        told, day = tmp_path / "told.json", 86400
+        bad = doctor.report(lines(started=[{"name": "dvara", "alive": False, "log": []}]))
+        good = doctor.report(lines())
+        doctor.news(good, told, NOW)
+        doctor.news(bad, told, NOW + 3 * day)
+        assert doctor.news(bad, told, NOW + 7 * day)["news"]["still"] == []
+        doctor.news(good, told, NOW + 8 * day)
+        doctor.news(bad, told, NOW + 9 * day)
+        assert doctor.news(bad, told, NOW + 14 * day)["news"]["still"] == []
+
+    def test_the_file_kept_before_this_is_read(self, tmp_path):
+        told = tmp_path / "told.json"
+        bad = doctor.report(lines(started=[{"name": "dvara", "alive": False, "log": []}]))
+        told.write_text(json.dumps([x for x in bad["lines"] if x["level"] != "green"]))
+        assert doctor.news(bad, told, NOW)["news"] == {"new": [], "gone": [], "still": []}
+
+    def test_a_count_of_days_going_up_is_not_new(self, tmp_path):
+        told = tmp_path / "told.json"
+
+        def drill(days):
+            last = {"at": NOW - 100 * 86400, "ok": True}
+            return doctor.report(lines(drilled=last, now=NOW + (days - 100) * 86400,
+                                       backups=lambda c: [{"made": "now", "mtime":
+                                                           NOW + (days - 100) * 86400}]))
+        assert doctor.news(drill(100), told, NOW)["news"]["new"]
+        assert doctor.news(drill(101), told, NOW)["news"]["new"] == []
+
+
+class TestTheNightsKeptTests:
+    def night(self, **row):
+        row = {"agent": "yantra", "person": "", "cases": 5, "red": [], "error": "",
+               "asks": {"kept-1": "what are the accounts", "kept-2": "x" * 90}, **row}
+        from datetime import UTC, datetime
+        return {"format": "yantra.tests.v1", "suites": [row], "cases": 5,
+                "green": not row["red"] and not row["error"],
+                "at": datetime.fromtimestamp(NOW - 3600, UTC).isoformat()}
+
+    def said(self, last):
+        return [x for x in lines(tests=last) if x.about == "tests"]
+
+    def test_a_failed_one_is_named_by_its_question(self):
+        line, = self.said(self.night(red=["kept-1", "kept-2"]))
+        assert line.level == "amber" and "2 of 5" in line.said
+        assert '"what are the accounts"' in line.said and "x" * 61 not in line.said
+
+    def test_one_deleted_since_is_not_failing(self):
+        line, = self.said(self.night(red=["kept-gone"]))
+        assert line.level == "green"
+
+    def test_another_persons_question_is_not_shown(self):
+        line, = self.said(self.night(red=["kept-1"], person="asha"))
+        assert "kept-1" in line.said and "accounts" not in line.said
+
+    def test_a_suite_that_could_not_run_and_nights_that_stopped(self):
+        line, = self.said(self.night(error="no model"))
+        assert line.level == "amber" and "couldn't run: no model" in line.said
+        line, = self.said({**self.night(), "at": "2020-01-01T03:00:00+00:00"})
+        assert line.level == "amber" and "last ran" in line.said
+
+    def test_all_passed_is_green_and_none_kept_says_nothing(self):
+        line, = self.said(self.night())
+        assert line.level == "green" and "all 5" in line.said
+        assert self.said(None) == [] and self.said({"suites": []}) == []
+
+    def test_yantras_file_is_read_with_its_questions(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("YANTRA_TESTS", str(tmp_path))
+        assert doctor._last_tests() is None
+        suite = tmp_path / "yantra"
+        suite.mkdir()
+        (suite / "cases.toml").write_text('[[case]]\nid = "kept-1"\nuser_message = "hi"\n')
+        (tmp_path / "last.json").write_text(json.dumps(
+            {**self.night(), "suites": [{"suite": str(suite), "red": ["kept-1"]}]}))
+        assert doctor._last_tests()["suites"][0]["asks"] == {"kept-1": "hi"}
+
+
+class TestASiteThatSignedYouOut:
+    def setu(self, **row):
+        return world(setu={"connections": [{
+            "ref": "yahoo:me", "connector": "yahoo", "account": "me", "expired": None,
+            **row}], "problems": []})
+
+    def test_it_is_worth_a_look_with_how_to_sign_in(self):
+        line = next(x for x in lines(self.setu(signed_out={"times": 3, "last": "x"}))
+                    if x.about == "setu")
+        assert line.level == "amber" and "yahoo:me" in line.said
+        assert "setu connect yahoo --as me" in line.fix and line.act == doctor.SETU_PAGE
+
+    def test_signed_in_or_an_older_setu_is_fine(self):
+        assert level(lines(self.setu(signed_out={})), "setu") == ["green"]
+        assert level(lines(self.setu()), "setu") == ["green"]
 
 
 class TestTheDoctorKey:

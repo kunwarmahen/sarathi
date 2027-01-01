@@ -45,6 +45,22 @@ there last time (``new``) and which are gone (``gone``), and the doctor
 remembers this answer for the next. A phone left unplugged all week is
 told once.
 
+AND ONCE A WEEK, WHAT IS STILL WRONG. Told once is forgotten once: a
+sign-in that ended on a busy morning stayed ended. So every seventh day
+that answer also lists the lines that have been there a week or more
+(``still``), with how many days.
+
+THE NIGHT'S KEPT TESTS. Yantra writes what the last night's run found
+(``last.json``). A test that failed is amber, by the question it asks,
+until a run passes it; a suite that couldn't run is too. Samay tells the
+morning something broke and then stays quiet: for days 0 of 5 passed and
+this page said the house was fine.
+
+A SITE THAT SIGNED YOU OUT. A browser connection has no sign-in to
+expire, but its tools say when they meet the sign-in page (Setu's
+``signed_out``). Amber until you connect again, or a week passes without
+it happening: a visit that goes well isn't noted, so it can't be red.
+
 THE HOST'S ADDRESS, AS THE CONTAINERS WERE TOLD IT. On the Podman road
 each container reaches this computer at the address ``sarathi
 host-address`` wrote as it started (podman.py). The router handing out a
@@ -70,6 +86,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -104,6 +121,10 @@ BACKUP_AMBER_HOURS, BACKUP_RED_HOURS = 30, 7 * 24
 #: (a test once wiped the store: 99 facts, then 0), not a tidy-up; looked
 #: at only once there are this many, and the most is kept this long.
 MEMORY_DROP, MEMORY_AT_LEAST, MEMORY_PEAK_DAYS = 0.7, 20, 14
+#: Something wrong this long is said again, this often (``news``).
+STILL_DAYS = 7
+#: No run of the kept tests for this long means the nights stopped.
+TESTS_DAYS = 3
 #: Where the doctor keeps the most memories it has seen lately.
 COUNTS_FILE = "doctor-counts.json"
 UP = {"do": "up", "label": "Start everything again"}
@@ -140,6 +161,8 @@ class Probes:
     now: Callable[[], float] = field(default=lambda: time.time())
     #: The last restore drill's answer (drill.json), or None.
     drilled: Callable[[], dict | None] = field(default=lambda: _last_drill())
+    #: The last night's kept tests (Yantra's last.json), or None.
+    tests: Callable[[], dict | None] = field(default=lambda: _last_tests())
     #: This computer's address now, and the one the containers were told.
     host: Callable[[], dict] = field(default=lambda: host_state())
     #: Today's and yesterday's use beside [usage] (usage.against).
@@ -165,6 +188,7 @@ def examine(config: Any, found: list[Found], started: list[dict],
         lines += _memory(config, memory, probes)
         lines += _backups(probes.backups(config), probes.now())
         lines += _drilled(probes.drilled(), probes.backups(config), probes.now())
+        lines += _tests(probes.tests(), probes.now())
         kept = getattr(config, "usage", None)
         if kept is not None and (kept.day_usd or kept.day_minutes):
             lines += _usage(*probes.usage(config))
@@ -178,27 +202,48 @@ def report(lines: list[Line]) -> dict[str, Any]:
             "lines": [line.as_json() for line in lines]}
 
 
-def news(answer: dict[str, Any], told: Path) -> dict[str, Any]:
+def news(answer: dict[str, Any], told: Path, now: float | None = None) -> dict[str, Any]:
     """``answer`` with ``news``: its red and amber lines that weren't in the
-    last answer kept at ``told``, and the ones gone since; this answer is
-    kept there for the next time. A first time has everything new."""
-    def key(line: dict) -> tuple[str, str]:
-        return (line.get("about", ""), line.get("said", ""))
+    last answer kept at ``told`` (``new``), the ones ``gone`` since, and,
+    every STILL_DAYS, the ones there that long or more (``still``). This
+    answer is kept there for the next time. A first time has everything new."""
+    now = time.time() if now is None else now
+
+    def key(line: dict) -> str:
+        # "63 days ago" tomorrow is the same line
+        return f"{line.get('about', '')}|" + re.sub(
+            r"\d+ days ago", "days ago", str(line.get("said", "")))
+
     bad = [line for line in answer.get("lines", []) if line.get("level") != "green"]
     try:
-        before = json.loads(told.read_text())
+        kept = json.loads(told.read_text())
     except (OSError, ValueError):
-        before = []
-    before = before if isinstance(before, list) else []
-    was = {key(line) for line in before if isinstance(line, dict)}
-    now = {key(line) for line in bad}
+        kept = {}
+    if isinstance(kept, list):         # as it was kept before ``since``
+        kept = {"lines": kept}
+    if not isinstance(kept, dict):
+        kept = {}
+    before = [x for x in kept.get("lines") or [] if isinstance(x, dict)]
+    since = kept.get("since") if isinstance(kept.get("since"), dict) else {}
+    was, here = {key(line) for line in before}, {key(line) for line in bad}
+    since = {k: float(since.get(k) or now) for k in here}
+    reminded = float(kept.get("reminded") or now)
+    still: list[dict] = []
+    # an hour's slack: a morning check is never to the second
+    if now - reminded >= STILL_DAYS * 86400 - 3600:
+        for line in bad:
+            days = (now - since[key(line)] + 3600) / 86400
+            if key(line) in was and days >= STILL_DAYS:
+                still.append({**line, "days": int(days)})
+        reminded = now
     told.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     staged = told.with_suffix(".tmp")
-    staged.write_text(json.dumps(bad))
+    staged.write_text(json.dumps({"lines": bad, "since": since, "reminded": reminded}))
     os.replace(staged, told)
     return {**answer, "news": {
         "new": [line for line in bad if key(line) not in was],
-        "gone": [line for line in before if isinstance(line, dict) and key(line) not in now]}}
+        "gone": [line for line in before if key(line) not in here],
+        "still": still}}
 
 
 MARK = {"red": "✗ needs fixing", "amber": "! worth a look", "green": "✓ fine"}
@@ -317,6 +362,7 @@ def _setu(data: dict, config: Any) -> list[Line]:
             f"sign in again before then: setu connect {c.get('connector')} --as "
             f"{c.get('account')}; or publish the Google app, then `setu config "
             f"google-published on`", act=SETU_PAGE))
+    lines += [_signed_out(c) for c in rows if c.get("signed_out") and not c.get("expired")]
     lines += [_down(c, now) for c in rows if c.get("down") and not c.get("expired")]
     lines += [Line("amber", "setu", str(p), "") for p in data.get("problems") or []]
     if not lines:
@@ -324,6 +370,14 @@ def _setu(data: dict, config: Any) -> list[Line]:
                           f"{'s' * (len(rows) != 1)}, none marked stopped "
                           f"(Setu tries each sign-in once a day)"))
     return lines
+
+
+def _signed_out(c: dict) -> Line:
+    """One website connection whose tools met its sign-in page."""
+    return Line("amber", "setu", f"{c.get('ref')}: the site had you signed out when your "
+                "agents last said so; until you sign in again they may not be able to read it",
+                f"setu connect {c.get('connector')} --as {c.get('account')}, or sign in "
+                "again on Setu's page", act=SETU_PAGE)
 
 
 def _down(c: dict, now: float) -> Line:
@@ -778,6 +832,69 @@ def _drilled(last: dict | None, backups: list[dict], now: float) -> list[Line]:
     return [Line("green", "drill", f"drilled {when}: "
                  f"{last.get('memories') if last.get('memories') is not None else 'no'} "
                  f"memories and {last.get('places', 0)} places came back")]
+
+
+def _last_tests() -> dict | None:
+    """Yantra's summary of the last night's kept tests, each failed one
+    with the question it asks; None when nothing ran or nothing is kept."""
+    import tomllib
+
+    from sarathi.home import tests_root
+    try:
+        last = json.loads((tests_root() / "last.json").read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(last, dict) or last.get("format") != "yantra.tests.v1":
+        return None
+    for row in last.get("suites") or []:
+        try:
+            cases = tomllib.loads((Path(row["suite"]) / "cases.toml").read_text())
+            row["asks"] = {c["id"]: str(c.get("user_message") or "")
+                           for c in cases.get("case") or []}
+        except (OSError, ValueError, KeyError, TypeError):
+            pass                       # named by their ids instead
+    return last
+
+
+def _tests(last: dict | None, now: float) -> list[Line]:
+    """Whether the conversations kept as tests still go well."""
+    rows = (last or {}).get("suites") or []
+    if last is None or not rows:
+        return []
+    lines, failed = [], 0
+    for row in rows:
+        whose = f"{row.get('agent') or 'an agent'}'s"
+        if row.get("error"):
+            lines.append(Line("amber", "tests", f"{whose} kept tests couldn't run: "
+                              f"{str(row['error'])[:200]}", "yantra --tests shows it again"))
+            continue
+        asks = row.get("asks")
+        # one deleted since the run isn't failing any more
+        red = [i for i in row.get("red") or [] if asks is None or i in asks]
+        if not red:
+            continue
+        failed += len(red)
+
+        def name(i: str, asks: dict = asks or {}, row: dict = row) -> str:
+            # somebody else's question is theirs: only its id
+            said = "" if row.get("person") else " ".join(asks.get(i, "").split())
+            return f'"{said[:60]}{"…" * (len(said) > 60)}"' if said else i
+
+        lines.append(Line(
+            "amber", "tests", f"{len(red)} of {row.get('cases', 0)} of {whose} kept tests "
+            f"failed: {'; '.join(name(i) for i in red[:5])}"
+            + (f"; and {len(red) - 5} more" if len(red) > 5 else ""),
+            "see why on the Kept tests card; delete one that no longer matters"))
+    at = _epoch(last.get("at"))
+    if at is not None and now - at > TESTS_DAYS * 86400:
+        when = time.strftime("%a %d %b", time.localtime(at))
+        lines.append(Line("amber", "tests", f"the kept tests last ran {when}",
+                          "Run them every night, on the Kept tests card (or yantra --tests)"))
+    if not lines:
+        lines.append(Line("green", "tests", f"all {last.get('cases', 0)} kept tests passed "
+                          "the last time they ran" if not failed and last.get("green")
+                          else "no kept test is failing"))
+    return lines
 
 
 def backups_made(config: Any) -> list[dict]:

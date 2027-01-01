@@ -156,6 +156,10 @@ this answer (`doctor-told.json`) for next time. So a phone left
 unplugged all week is told once. Pressing Check never asks for news,
 so it doesn't use up the morning's.
 
+**Once a week, what is still wrong** ([note 40](40-what-stays-broken.md)):
+every seventh day the answer also lists the lines that have been there a
+week or more.
+
 Live: two `samay run-now` against a scratch home page. The first
 reported the 5 ambers as new, Gmail's end date (Sun 25 Oct) included.
 The second was `quiet`, NOTHING NEW. On the Check tab, *Open Setu's
