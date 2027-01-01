@@ -1390,15 +1390,14 @@ a USB cable, so they reach the phone over your Wi-Fi.
    Press refuse. Nothing is dialled. For a tap only a picture can show,
    like a pin on a map, see Dvara's tutorial §18.
 
-   Now see what happened on the phone. On the home page, **House →
-   Sparsh → Open** opens Sparsh's page. Each phone has a card that
-   says whether it answers (and if not, what to do). Under it is every
-   step done on it, newest first, with who asked: the Settings look
-   from the computer says *Yantra*, the Call held for your yes says
-   *Telegram · you* (your name in Dvara), *held* in amber. **Show steps
-   asked for by** keeps one program's steps only. Press
-   **Look** to see the screen as it is now, with a picture and the
-   battery. The page only watches. It never taps, types or wakes the
+   Now see what happened on the phone. **Phones** in the home
+   page's menu opens Sparsh's page. Each phone is drawn there, with
+   whether it answers (and if not, what to do). Press **Look** to see
+   its screen as it is now, and the battery. **What was done** has every
+   step on your phones in plain words, newest job first, with who
+   asked: the Settings look from the computer says *Yantra*, the Call
+   held for your yes says *Telegram, you* (your name in Dvara) and
+   *Waited for a yes*. **Asked for by** keeps one program's only. The page only watches. It never taps, types or wakes the
    phone, and a look doesn't get in the way of a helper that's halfway
    through a job. Steps taken by a schedule at 3 in the morning, or by
    a watch on a spare phone, show up here too.
@@ -1476,9 +1475,9 @@ with nothing to change.
    service, `sarathi-iphone` (`systemctl --user status sarathi-iphone`).
    `sarathi down` leaves it running. To stop it: `sparsh iphone --stop`.
 
-3. Try it the same way as step 3 above: on the **Sparsh** card's
-   page, **Look** under the iPhone shows its screen (a card that says
-   *not answering* means WebDriverAgent isn't running: step 2), and
+3. Try it the same way as step 3 above: on Sparsh's
+   page, **Look** beside the iPhone shows its screen (*Not
+   answering* means WebDriverAgent isn't running: step 2), and
    `podman exec sarathi-yantra yantra --prompt "On my iPhone, open
    Settings and tell me what the Battery row says."` asks the helper.
 
