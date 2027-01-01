@@ -79,7 +79,7 @@ const jobOf = (p) => JOBS[p.name] || p.title;
 // program's key: its menu comes back here as "#open=vidhi", and this page,
 // which has the keys, sends you on (openAsked).
 const HAS_MENU = new Set(["samay", "prahari", "vidhi", "setu", "vaani", "sparsh", "dvara",
-                          "yantra"]);
+                          "yantra", "smritikosh"]);
 let menuNow = "";
 
 const openOf = (p) => !HAS_MENU.has(p.name) ? p.open
@@ -87,13 +87,17 @@ const openOf = (p) => !HAS_MENU.has(p.name) ? p.open
 const tabOf = (p) => ({ ...(HAS_MENU.has(p.name) ? {} : { target: "_blank" }),
                         rel: "noopener noreferrer" });
 
+// Smritikosh's page is its dashboard, beside its server and not one of the
+// pieces. It has no key in its link: you sign in there.
+const koshOf = (dash) => ({ name: "smritikosh", open: dash.url });
+
 function openAsked(body) {
   const name = openNext;
   openNext = "";
   const dash = body.memory && body.memory.dashboard;
   const p = body.pieces.find((x) => x.name === name);
   if (p && p.up) location.replace(openOf(p));
-  else if (name === "smritikosh" && dash && dash.up) location.replace(dash.url);
+  else if (name === "smritikosh" && dash && dash.up) location.replace(openOf(koshOf(dash)));
 }
 
 function program(icon, title, name, ...kids) {
@@ -125,7 +129,8 @@ function drawRail(body) {
   menuNow = [...shown.map((p) => `${p.name}:${jobOf(p)}`),
              ...(dash ? [`smritikosh:${JOBS.smritikosh}`] : [])].join(",");
   const items = shown.map((p) => item(p.title, p.icon, jobOf(p), openOf(p), p.up, tabOf(p)));
-  if (dash) items.push(item("Smritikosh", "/icons/smritikosh.svg", JOBS.smritikosh, dash.url, dash.up, { target: "_blank", rel: "noopener noreferrer" }));
+  if (dash) items.push(item("Smritikosh", "/icons/smritikosh.svg", JOBS.smritikosh,
+                            openOf(koshOf(dash)), dash.up, tabOf(koshOf(dash))));
   const box = document.getElementById("rail-programs");
   const now = items.map((a) => a.outerHTML).join("");
   if (box.dataset.now === now) return;      // drawn again only when it changed
@@ -140,7 +145,7 @@ const memory = { busy: false, said: "" };
 function memoryCard(m) {
   const kosh = m.via === "smritikosh";
   const badge = [kosh && !m.up ? "down" : "up"];
-  const count = h("div.meta", {}, "The list itself is on Yantra's page, under the bookmark.");
+  const count = h("div.meta", {}, "The list itself is on Yantra's page, under Memory.");
   let action;
   if (kosh || m.set_up) {
     const to = kosh ? "local" : "smritikosh";
@@ -153,7 +158,7 @@ function memoryCard(m) {
   }
   const dash = m.dashboard;
   const portal = !dash ? null : dash.up
-    ? [h("a.open", { href: dash.url, target: "_blank", rel: "noopener noreferrer" },
+    ? [h("a.open", { href: openOf(koshOf(dash)), ...tabOf(koshOf(dash)) },
          "Open Smritikosh's dashboard"),
        h("div.meta", {}, "Sign in with your Smritikosh username and password.")]
     : h("div.meta", {}, `Smritikosh's dashboard isn't running: ${dash.start.replace(/`/g, "")}.`);

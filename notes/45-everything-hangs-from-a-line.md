@@ -50,9 +50,7 @@ to `tiro-titles.woff2`, which has only the ones in use.
 this menu too. It is told two things when it is opened from here: where
 this page is, and the menu's words. Its links come back as `#open=vidhi`,
 and this page, which has the keys, sends you on (`openAsked` in
-`page.js`). Samay has it (its notes/18), Prahari, Vidhi, Setu, Vaani, Sparsh, Dvara and Yantra; `HAS_MENU` names the
-programs that do, and those open in the same tab.
-
-**NOT YET.** The other programs' pages keep their old look until each has
-this one, and so do their browser tabs; the House shows the new icons
-already. They open in tabs of their own.
+`page.js`). Samay has it (its notes/18), Prahari, Vidhi, Setu, Vaani, Sparsh, Dvara, Yantra
+and Smritikosh: all of them. `HAS_MENU` names them, and they open in the
+same tab; a program added later without the menu opens in one of its own.
+Smritikosh's link carries no key, since you sign in on its page.
