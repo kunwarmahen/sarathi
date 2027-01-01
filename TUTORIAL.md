@@ -2599,6 +2599,16 @@ keeps them.
    7, and for Cary at 7:05"* is one routine and two schedules
    (`samay add morning-brief --runner vidhi --input city=Durham ...`).
 
+8. **Change something at home, with no model.** Two ready ones work with
+   Home Assistant: **Set a thermostat** and **Turn something on or off**.
+   Pick your Home Assistant from the list, type the device's name there
+   (*climate.upstairs*, *fan.bedroom*; ask your agent *"what are my
+   thermostats called in Home Assistant?"*), and press **Install**. Then
+   under **What starts it** pick `outside-temp`, *below*, 60, **Add**. It
+   does nothing if the device is already so, and it looks again before it
+   tells you it's done. Use these instead of a watch that asks your agent
+   when the same thing should happen every time.
+
 In any chat, `/routines` lists them and any question waiting, `/routines
 run 1` starts one, and `/routines 1` says what fills its blanks, what
 starts it and how it went. `/routines set 1 line=33` fills a blank,
