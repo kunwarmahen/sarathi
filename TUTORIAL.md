@@ -2490,8 +2490,8 @@ house. The program that does it is **Vaani**; it answers through Dvara
      the same question; answer either. Once the puck knows your voice
      (step 8), only your voice counts: say *"yes, go ahead"*.
    * **Buying, sending, or acting on what a web page said** needs your
-     spoken PIN, one digit at a time. Set it on Vaani's page, Setup, under
-     **PINs**; until you do, those steps are asked on your phone.
+     spoken PIN, one digit at a time. Set it on Vaani's page, under
+     **People**; until you do, those steps are asked on your phone.
    * **A long job** (more than a minute): the puck says it's still
      working and goes quiet, then says the answer when it's ready.
      Every question your helper gets is in the home page's list of
@@ -2513,16 +2513,16 @@ house. The program that does it is **Vaani**; it answers through Dvara
    opens on **Conversations**: what was asked at each puck and what was
    said back, like a chat, one conversation per puck per person. (To
    carry one on in writing, it's in that person's list on this home
-   page, marked with the puck's name.) Its **Setup** tab has:
-   * **Each puck**: green while it's listening, red with the reason.
-   * **A question still being worked on**, on top: *7 min so far ·
-     agent still working…* or *waiting for your yes*.
-   * **The last questions**, newest first, each with its steps:
-     *woken → heard 0.8s → as owner (the puck's person) → agent 47s →
-     spoken 0.4s → played*. The step that failed is red, so a puck that
-     said nothing shows you where it stopped. *never fetched* means the
-     puck didn't come for the answer, which is usually the firewall.
-   * **Voices** and **PINs**, set and forgotten there.
+   page, marked with the puck's name.) Its other views:
+   * **Step by step**: the last questions, newest first, each with its
+     steps hanging from its line (*Woken*, *Heard 0.8 s*, *For owner*,
+     *Agent 47 s*, *Spoken 0.4 s*, *Played*), further the longer they
+     took. The step that failed is red, so a puck that said nothing
+     shows you where it stopped. *Not played* means the puck didn't come
+     for the answer, which is usually the firewall. A question still
+     being worked on is on top.
+   * **Pucks**: each one listening, or the reason it isn't.
+   * **People**: voices and PINs, set and forgotten there.
    A question shows up the moment the puck wakes and fills in as each
    step ends, so you can ask at the puck and watch.
 8. **Everyone in the house, each their own.**
@@ -2534,11 +2534,11 @@ house. The program that does it is **Vaani**; it answers through Dvara
      whose voice isn't learned yet says so. **Each person's own agent
      here** lets Asha ask her own agent while you ask yours: *asha asks
      helper*. She must be allowed it under People.
-   * **Vaani's page → Setup → Voices**: pick a person and the puck, then press
+   * **Vaani's page, People**: on a person's row, press
      **Learn their voice**. That person says the wake word and any
      sentence at the puck, three times; the puck counts down and the
      page shows how many are left. **Forget** deletes a voice.
-   * **Vaani's page → Setup → PINs**: each person's own PIN, for the steps in
+   * **Set a PIN**, on the same row: each person's own PIN, for the steps in
      step 6 that need one.
 
    After that, *"what's on my calendar?"* is answered from the calendar

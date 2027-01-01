@@ -380,9 +380,9 @@ Settings → Sarathi has it under *The rest* (on/off) and *Ports*
 * **Vaani's own page** has a card under House: the pucks'
   conversations read as a chat (Vaani's
   [notes/03](https://github.com/kunwarmahen/vaani/blob/main/notes/03-the-conversations-on-the-page.md)),
-  and under **Setup** each puck listening or why not, the last questions step by step (woken, heard, whose, the
-  agent's time, played or never fetched), a question still being worked
-  on, voices learned and forgotten, and each person's spoken PIN. `vaani serve` serves it; the card opens it with the key
+  the last questions **Step by step** (woken, heard, whose, the agent's
+  time, played or not), a question still being worked on, **Pucks**
+  (each listening or why not), and **People** (voices and spoken PINs). `vaani serve` serves it; the card opens it with the key
   Vaani keeps (`~/.local/state/vaani/page.token`). On 127.0.0.1, and on
   the house address too with `[house]`. The card's line is Vaani's own
   status: *kitchen listening · last question 2 min ago, played*.
