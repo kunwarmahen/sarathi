@@ -1,5 +1,7 @@
 # sarathi — the one you install
 
+[![tests](https://github.com/kunwarmahen/sarathi/actions/workflows/tests.yml/badge.svg)](https://github.com/kunwarmahen/sarathi/actions/workflows/tests.yml)
+
 [Yantra](https://github.com/kunwarmahen/yantra) is an agent you can name,
 hand to someone, meter and gate. Around it sit projects that each do one
 job and stand on their own:
