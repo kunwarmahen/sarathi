@@ -570,6 +570,29 @@ class Home:
                               "each morning", f"Every morning at {at} Samay asks the "
                               "doctor. You hear only when something new is wrong.")
 
+    def tidy(self, body: dict | None = None) -> tuple[int, dict[str, Any]]:
+        """What looks finished with (tidy.py); with ``body``, the ones
+        picked to ``remove`` or ``keep``, by key, and the list after."""
+        from sarathi import tidy
+
+        owners = tidy.owners_of(self.config)
+        said = {}
+        try:
+            if body is not None:
+                picked = {k: [str(x) for x in body.get(k) or []] for k in ("remove", "keep")
+                          if isinstance(body.get(k) or [], list)}
+                if not any(picked.values()):
+                    return 400, {"detail": "pick at least one"}
+                if picked.get("keep"):
+                    n = tidy.keep(picked["keep"], owners=owners)
+                    said["said"] = f"Kept {n}: not listed again."
+                if picked.get("remove"):
+                    gone, wrong = tidy.remove(picked["remove"], owners=owners)
+                    said["said"] = f"Removed {len(gone)}." + "".join(f" {w}." for w in wrong)
+            return 200, {**tidy.look(owners=owners), **said}
+        except tidy.TidyError as exc:
+            return 409, {"detail": str(exc)}
+
     def backup_now(self) -> tuple[int, dict[str, Any]]:
         """(status, sarathi.backup.made.v1): one backup, now; one at a time."""
         from sarathi.backup import BackupError
@@ -1091,6 +1114,10 @@ def _handler(server: HomeServer):
                 if self._owner() is None:
                     return None
                 return self._json(200, server.home.backups())
+            if url.path == "/api/tidy":
+                if self._owner() is None:
+                    return None
+                return self._json(*server.home.tidy())
             if url.path == "/api/usage":
                 if self._owner() is None:
                     return None
@@ -1515,6 +1542,13 @@ def _handler(server: HomeServer):
                 at = body.get("at")
                 code, words = server.home.morning(at if isinstance(at, str) and at else None)
                 return self._json(code, {"detail" if code >= 400 else "said": words})
+            if parts == ["api", "tidy"]:
+                if self._owner() is None:
+                    return None
+                body = self._body(65536)
+                if body is None:
+                    return None
+                return self._json(*server.home.tidy(body))
             if parts == ["api", "backup"]:
                 offered = self.headers.get("Authorization", "")
                 # the backup key makes one; anything else is the owner's

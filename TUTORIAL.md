@@ -2709,6 +2709,14 @@ once, and once a week what has been wrong for a week or more. Under a line the p
 everything again**, **Rebuild and restart**, **Bring it back**, **Open
 Setu's page**). Other fixes, like opening the firewall, you type.
 
+**What can go?** Reminders that came and went, and watches you paused and
+forgot, stay listed for ever. `sarathi tidy` lists the ones that look
+finished with; `sarathi tidy --remove 1 3` removes those, and `--keep 2`
+leaves one and stops listing it. On the home page, Check has a line
+*things look finished with* and a button, **Look through them**: tick,
+then **Remove ticked** or **Keep ticked**. Nothing active is ever listed,
+and nothing goes until you say so.
+
 **What did the models do today?** `sarathi usage` lists each program's
 turns (the chat, Telegram, schedules, watches, routines) with how long
 the model spent and, for a cloud model, what it cost, and Smritikosh's

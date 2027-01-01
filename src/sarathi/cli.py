@@ -278,6 +278,14 @@ def build_parser() -> argparse.ArgumentParser:
                       help="today and the N-1 days before it (default 1: today)")
     used.add_argument("--json", dest="json_out", action="store_true",
                       help="print sarathi.usage.v1")
+    tidied = subs.add_parser("tidy", help="what looks finished with (reminders long past, "
+                             "watches paused and forgotten), and one yes to clear it")
+    tidied.add_argument("--remove", nargs="+", metavar="N",
+                        help="remove these, by number on the list (1 3-5), id, or all")
+    tidied.add_argument("--keep", nargs="+", metavar="N",
+                        help="leave these, and don't list them again")
+    tidied.add_argument("--json", dest="json_out", action="store_true",
+                        help="print sarathi.tidy.v1")
     subs.add_parser("host-address", help="write this computer's address where the "
                     "containers look for it (run by each container as it starts)")
     restore = subs.add_parser("restore", help="put a backup back, here or on a new "
@@ -852,6 +860,33 @@ def _usage(args) -> int:
     return 0
 
 
+def _tidy(args) -> int:
+    """`sarathi tidy`: the list; with --remove or --keep, those (tidy.py)."""
+    from sarathi import tidy
+
+    owners = tidy.owners_of(_settings_or_none())
+    try:
+        seen = tidy.look(owners=owners)
+        if args.keep:
+            n = tidy.keep(tidy.picks(args.keep, seen["stale"]), owners=owners)
+            print(f"kept {n}; not listed again")
+        if args.remove:
+            gone, wrong = tidy.remove(tidy.picks(args.remove, seen["stale"]), owners=owners)
+            for name in gone:
+                print(f"removed  {name}")
+            for why in wrong:
+                print(f"error: {why}", file=sys.stderr)
+            if gone:
+                print(f"what each one said is kept in {tidy.state_dir() / tidy.TIDIED_FILE}")
+            return 1 if wrong else 0
+    except tidy.TidyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if not args.keep:
+        print(json.dumps(seen) if args.json_out else "\n".join(tidy.lines(seen)))
+    return 0
+
+
 #: How often a mistyped passphrase is asked for again.
 PASSPHRASE_TRIES = 3
 
@@ -989,6 +1024,8 @@ def main(argv: list[str] | None = None) -> int:
         return _backup(args)
     if args.command == "usage":
         return _usage(args)
+    if args.command == "tidy":
+        return _tidy(args)
     if args.command == "host-address":
         print(podman.host_address_line(podman.refresh_host_address(wait=30.0)))
         return 0

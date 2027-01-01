@@ -75,6 +75,10 @@ it (billed turns are waiting for midnight), when yesterday reached it, and
 when a day went past its minutes. Yesterday's is the morning's news: the
 day the house ran out is told the morning after, once.
 
+WHAT LOOKS FINISHED WITH. A reminder long past, a watch paused and
+forgotten (tidy.py): one amber line for all of them, told the morning
+there is a first one and weekly after that, however the list changes.
+
 WHAT IT CAN'T SEE, IT SAYS. ufw's rules are root's to read; the doctor
 tries ``sudo -n`` (which never asks for a password) and, when that
 can't, says so in amber with the line to run, instead of guessing
@@ -128,6 +132,7 @@ TESTS_DAYS = 3
 #: Where the doctor keeps the most memories it has seen lately.
 COUNTS_FILE = "doctor-counts.json"
 UP = {"do": "up", "label": "Start everything again"}
+TIDY = {"do": "tidy", "label": "Look through them"}
 SETU_PAGE = {"do": "page", "page": "setu", "label": "Open Setu's page"}
 
 
@@ -138,7 +143,7 @@ class Line:
     said: str           # what is the matter, in plain words
     fix: str = ""       # what to type or click; "" for green
     #: The page's button for it, when the page can do the fix itself:
-    #: {"do": "up"|"image"|"window"|"phone"|"page", "label", ...}.
+    #: {"do": "up"|"image"|"window"|"phone"|"page"|"tidy", "label", ...}.
     act: dict | None = None
 
     def as_json(self) -> dict[str, Any]:
@@ -167,6 +172,8 @@ class Probes:
     host: Callable[[], dict] = field(default=lambda: host_state())
     #: Today's and yesterday's use beside [usage] (usage.against).
     usage: Callable[[Any], tuple[dict, dict]] = field(default=lambda config: _days(config))
+    #: What looks finished with (tidy.look).
+    tidy: Callable[[Any], dict] = field(default=lambda config: _stale(config))
 
 
 def examine(config: Any, found: list[Found], started: list[dict],
@@ -192,6 +199,7 @@ def examine(config: Any, found: list[Found], started: list[dict],
         kept = getattr(config, "usage", None)
         if kept is not None and (kept.day_usd or kept.day_minutes):
             lines += _usage(*probes.usage(config))
+        lines += _tidy(probes.tidy(config))
     lines += _disk(probes)
     return sorted(lines, key=lambda line: LEVELS.index(line.level))
 
@@ -210,6 +218,8 @@ def news(answer: dict[str, Any], told: Path, now: float | None = None) -> dict[s
     now = time.time() if now is None else now
 
     def key(line: dict) -> str:
+        if line.get("about") == "tidy":        # one line, whatever is on the list
+            return "tidy|"
         # "63 days ago" tomorrow is the same line
         return f"{line.get('about', '')}|" + re.sub(
             r"\d+ days ago", "days ago", str(line.get("said", "")))
@@ -1011,6 +1021,25 @@ def _usage(today: dict, yesterday: dict) -> list[Line]:
             said.append(f"{today['minutes']:.0f} of {today['day_minutes']} minutes")
         lines.append(Line("green", "usage", "today: " + ", ".join(said)))
     return lines
+
+
+def _stale(config: Any) -> dict:
+    from sarathi import tidy
+
+    return tidy.look(owners=tidy.owners_of(config))
+
+
+def _tidy(seen: dict) -> list[Line]:
+    """One line for everything that looks finished with; none for none."""
+    from sarathi import tidy
+
+    stale = seen.get("stale") or []
+    if not stale:
+        return []
+    names = ", ".join(f"\"{s['name'][:40]}\"" for s in stale[:3])
+    more = f" and {len(stale) - 3} more" if len(stale) > 3 else ""
+    return [Line("amber", "tidy", f"{tidy.counted(len(stale))} finished with: {names}{more}",
+                 "sarathi tidy lists them; you choose what goes", TIDY)]
 
 
 def host_state() -> dict:

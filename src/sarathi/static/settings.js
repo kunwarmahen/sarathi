@@ -1297,6 +1297,12 @@ async function runCheck(go, out) {
 async function doFix(act, btn) {
   btn.disabled = true;
   try {
+    if (act.do === "tidy") {
+      const list = h("div.tidy");
+      drawTidy(list, await api("/api/tidy"));
+      btn.replaceWith(list);
+      return;
+    }
     if (act.do === "page") {
       const pieces = (await api("/api/pieces")).pieces || [];
       const page = pieces.find((p) => p.name === act.page);
@@ -1323,6 +1329,33 @@ async function doFix(act, btn) {
   } finally {
     btn.disabled = false;
   }
+}
+
+// What looks finished with: nothing ticked, so nothing goes by a slip.
+function drawTidy(out, got) {
+  const rows = got.stale.map((s) => {
+    const tick = h("input", { type: "checkbox" });
+    return { key: s.key, tick, el: h("label.tidy-row", {}, tick,
+      h("span", {}, h("strong", {}, s.name), h("span.meta", {}, ` ${s.what}: ${s.why}`))) };
+  });
+  const act = (what) => async () => {
+    const keys = rows.filter((r) => r.tick.checked).map((r) => r.key);
+    if (!keys.length) return said("Tick at least one first.", true);
+    try {
+      const after = await api("/api/tidy", { [what]: keys });
+      said(after.said);
+      drawTidy(out, after);
+    } catch (err) {
+      said(err.message, true);
+    }
+  };
+  out.replaceChildren(
+    ...(rows.length ? rows.map((r) => r.el) : [h("p.meta", {}, "Nothing left to tidy.")]),
+    ...got.unread.map((u) => h("p.warn", {}, `Couldn't look: ${u}`)),
+    ...(rows.length ? [row(
+      button("Tick all", () => rows.forEach((r) => { r.tick.checked = true; })),
+      button("Remove ticked", act("remove")),
+      button("Keep ticked", act("keep")))] : []));
 }
 
 function drawCheck(out, got) {

@@ -1083,6 +1083,30 @@ Setu and Samay are all found and readable, and 1 otherwise. Dvara,
 Sparsh and Smritikosh are optional: a missing one is reported and never fails the
 check.
 
+### What looks finished with: `sarathi tidy`
+
+```
+$ sarathi tidy
+3 things look finished with:
+
+  1  watch     9:45 PM bus for Nov 29
+               paused, and its last day was 32 days ago  (b34bb443)
+  2  watch     Ice cream under $6.19
+               paused, and it last looked 42 days ago  (5e527be3)
+  3  schedule  Remind me to call the school
+               it was for once, and ran 19 days ago  (b22e9db5)
+```
+
+`--remove 1 3` (or `1-3`, or `all`) removes them; `--keep 2` leaves one
+and doesn't list it again. Listed: a schedule that ran its one time 14
+days ago, a watch whose last day is 7 days past or that ended 14 days
+ago, and anything paused that hasn't run for 30. Nothing active, no
+routine, and nobody else's. What each one said is written to
+`tidied.jsonl` in Sarathi's state folder before it goes. The doctor has
+one amber line for the lot, with **Look through them** on the Check tab,
+so the morning check tells you once and then weekly
+([notes/43](notes/43-what-is-finished-with.md)).
+
 ### What the models did today: `sarathi usage`
 
 ```
@@ -1166,7 +1190,8 @@ On that tab a line gets a button when the page can already do its fix:
 **Start everything again** (a stopped piece), **Rebuild and restart**
 (an image older than the code; minutes, behind the answer), **Set it to
 N and restart** (the model's window), **Bring it back** (a Wi-Fi phone,
-plugged in first), **Open Setu's page** (a sign-in to renew). Firewall,
+plugged in first), **Open Setu's page** (a sign-in to renew), **Look
+through them** (what looks finished with, to tick and remove). Firewall,
 disk and the iPhone's signature need root or a Mac, so they stay lines
 to type. **Check every morning at** asks Samay, once, for a schedule on
 its doctor road at the time in the box beside it (07:30 unless changed;
@@ -1619,6 +1644,8 @@ src/sarathi/
                 usage file) beside Smritikosh's own calls, by day; a day
                 against [usage] day_usd / day_minutes, the Model use today
                 card  (notes/38)
+  tidy.py       sarathi tidy: reminders long past and watches forgotten,
+                listed, removed on a yes, written down first  (notes/43)
   rollback.py   sarathi rollback: the image before this one swapped in, what
                 changes by commit, and why not past memory's new tables  (notes/42)
   drill.py      sarathi backup drill: the newest backup opened in a throwaway
@@ -1692,6 +1719,7 @@ tests/
   test_pages_up.py  test_phone.py  test_phones_named.py  test_names.py  test_smritikosh.py  test_people.py
   test_house.py  test_prahari.py  test_doctor.py  test_backup.py  test_version.py
   test_drill.py  test_usage.py  test_house_day.py  test_rollback.py
+  test_tidy.py
 ```
 
 ## Status

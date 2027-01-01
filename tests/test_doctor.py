@@ -69,6 +69,7 @@ def probes(**kw) -> doctor.Probes:
                          # never this computer's address, nor its usage file
                          host=lambda: kw.get("host", {"now": "10.0.0.5", "told": "10.0.0.5"}),
                          usage=kw.get("usage", lambda c: (QUIET_DAY, QUIET_DAY)),
+                         tidy=kw.get("tidy", lambda c: {"stale": []}),
                          now=lambda: kw.get("now", NOW))
 
 
