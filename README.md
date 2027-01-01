@@ -523,7 +523,8 @@ out again, and nothing is deleted.
 
 **Smritikosh's own dashboard** (its `ui/`, a Next.js app) is built by
 `sarathi smritikosh` (`npm install`, `next build`, again whenever its
-`ui/` has a newer commit than the build) and started by `sarathi up`.
+`ui/` has a newer commit than the build) and started by `sarathi up`,
+which restarts one left running over a new build.
 A build older than `ui/`'s last commit is not served: `sarathi up` stops
 the dashboard and says `its build is older than the last commit to ui/`
 until `sarathi smritikosh` builds it again — or `sarathi image`, which

@@ -1711,6 +1711,8 @@ def preflight(config: Config) -> None:
 
 
 def up(config: Config) -> tuple[list[str], bool]:
+    from sarathi import smritikosh
+
     preflight(config)
     for folder in data_dirs() + door_dirs(config) + [p for p in [people_dir(config)] if p]:
         folder.mkdir(parents=True, exist_ok=True)
@@ -1798,6 +1800,10 @@ def up(config: Config) -> tuple[list[str], bool]:
             # it runs from the checkout, which a `git pull` changes under it
             run(["systemctl", "--user", "stop", f"{unit}.service"])
             lines.append(f"{name:<{WIDTH}} restarting: its code changed  (unit {unit})")
+        elif (name == "smritikosh-ui" and active(unit)
+              and smritikosh.rebuilt(config, started_at(unit))):
+            run(["systemctl", "--user", "stop", f"{unit}.service"])
+            lines.append(f"{name:<{WIDTH}} restarting: it was built again  (unit {unit})")
         if active(unit):
             address = _address(config, name, url)
             lines.append(f"{name:<{WIDTH}} already running {place(name, address, owner)}  "

@@ -625,6 +625,37 @@ def test_on_podman_the_dashboard_is_a_user_service_with_no_node_in_the_image(hos
     assert podman.dashboard_unit(replace(kosh, road="podman", memory="local")) is None
 
 
+def test_a_dashboard_running_over_a_new_build_is_restarted(host, kosh, monkeypatch):
+    """Left running, it names the old build's files, which are gone."""
+    import os
+
+    from test_podman import Recorder
+    monkeypatch.delenv("XDG_STATE_HOME", raising=False)
+    host = Recorder()
+    monkeypatch.setattr(podman, "run", host)
+    monkeypatch.setattr(smritikosh, "run", host)
+    monkeypatch.setattr(podman, "answers", lambda port: False)
+    house = replace(kosh, road="podman")
+    ui = a_ui(Path(kosh.smritikosh.checkout), built=True)
+    os.utime(ui / ".next" / "BUILD_ID", (2000, 2000))
+    assert smritikosh.rebuilt(house, 1000.0) is True
+    assert smritikosh.rebuilt(house, 3000.0) is False
+    assert smritikosh.rebuilt(house, None) is False      # systemd didn't say
+
+    host.answers[("systemctl", "--user", "is-active")] = subprocess.CompletedProcess(
+        [], 0, "", "")
+    podman.install(podman.units(house))
+    podman.install_home(podman.home_unit(house))
+    podman.install_home(podman.dashboard_unit(house), "smritikosh-ui")
+    stops = ("systemctl", "--user", "stop", "sarathi-smritikosh-ui.service")
+    for when, restarted in (("@3000", 0), ("@1000", 1)):
+        host.answers[("systemctl", "--user", "show")] = subprocess.CompletedProcess(
+            [], 0, when + "\n", "")
+        lines, _ = podman.up(house)
+        assert host.said(*stops) == restarted
+        assert any("it was built again" in line for line in lines) == bool(restarted)
+
+
 def test_a_build_older_than_the_ui_s_last_commit_is_built_again(world, tmp_path,
                                                                  monkeypatch):
     import shutil as sh

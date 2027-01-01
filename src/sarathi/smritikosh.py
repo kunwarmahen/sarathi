@@ -1104,6 +1104,17 @@ def built(checkout: Path) -> bool:
     return not last.isdigit() or int(last) <= stamp.stat().st_mtime
 
 
+def rebuilt(config: Config, started: float | None) -> bool:
+    """Whether the dashboard was built again after ``started``. One left
+    running over a new build still names the old build's files, which are
+    gone: its pages come without their looks or scripts."""
+    checkout = config.smritikosh.path()
+    if started is None or checkout is None:
+        return False
+    stamp = ui_dir(checkout) / ".next" / "BUILD_ID"
+    return stamp.is_file() and stamp.stat().st_mtime > started
+
+
 def unbuilt(checkout: Path) -> str:
     """Why built() said no, in words: never built, or a commit to ui/ came
     after the build (pulling or committing there is enough to stop it)."""

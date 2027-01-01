@@ -972,6 +972,8 @@ def started_at(record: dict[str, Any]) -> float | None:
 
 def up(config: Config, found: dict[str, Found]) -> tuple[list[str], bool]:
     """Start what is not already running; lines to print, and whether all is well."""
+    from sarathi import smritikosh
+
     services, lines = plan(config, found)
     ok = True
     ours = records()
@@ -987,6 +989,11 @@ def up(config: Config, found: dict[str, Found]) -> tuple[list[str], bool]:
                 and code_newer(started_at(record))):
             stop(service.name, record)
             lines.append(f"{service.name:<{WIDTH}} restarting: its code changed")
+            record = None
+        if (service.name == "smritikosh-ui" and record and alive(record["pid"])
+                and smritikosh.rebuilt(config, started_at(record))):
+            stop(service.name, record)
+            lines.append(f"{service.name:<{WIDTH}} restarting: it was built again")
             record = None
         if record and alive(record["pid"]):
             address = record.get("address") or record["url"]
