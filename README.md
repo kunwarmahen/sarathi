@@ -773,7 +773,7 @@ What a person would otherwise wire by hand in two places:
 
 **An MCP server of your own.** A server nobody wrote a Setu connector for
 (a notes server at home, a docs server at work) is added on Setu's page,
-under **Add your own server**: its address, and its token if it needs
+under **Connect → Add a server**: its address, and its token if it needs
 one. Or in a terminal, once, on this computer: `setu connect --server
 URL --id docs`, plus `--ask-token` for one that wants a key (Setu asks
 for it, hidden). One with its own sign-in page (Linear, Notion) opens it

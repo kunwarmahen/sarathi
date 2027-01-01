@@ -254,9 +254,9 @@ needs one of three things, and it tells Setu which:
   the service has finished, it tells you what's left and closes nothing.
 
 Or do any of these on Setu's page instead: **My accounts** on the home
-page, then **Add your own server**, with the address and (if it needs
-one) the token in its box. *id* and *shown as* there are `--id` and
-`--name`.
+page, then **Connect → Add a server**, with the address and (if it needs
+one) the token in its box. *What agents call it* and *Shown as* there
+are `--id` and `--name`.
 
 ---
 

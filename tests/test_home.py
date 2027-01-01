@@ -802,7 +802,7 @@ def test_a_program_with_the_menu_is_told_where_the_house_is_and_no_other_key():
         {part} let menuNow = "yantra:Workbench,samay:Schedules"; {rest}
         console.log(openOf({{ name: "samay", open: "http://127.0.0.1:8780/#token=its-own" }}));
         console.log(openOf({{ name: "samay", open: "http://127.0.0.1:8780/" }}));
-        console.log(openOf({{ name: "setu", open: "http://127.0.0.1:8785/#token=its-own" }}));
+        console.log(openOf({{ name: "dvara", open: "http://127.0.0.1:8785/#token=its-own" }}));
         """], capture_output=True, text=True, timeout=20)
     assert done.returncode == 0, done.stderr
     keyed, plain, other = done.stdout.split()
