@@ -784,6 +784,34 @@ def test_the_page_brings_its_own_fonts_and_picture(served):
     assert get(served, "/chariot.svg", token="").text.startswith("<svg")
 
 
+def test_a_program_with_the_menu_is_told_where_the_house_is_and_no_other_key():
+    # Samay's page draws this menu from what its link says: this page's
+    # address and the menu's words. Another program's key is never in it.
+    import re
+    import shutil
+    import subprocess
+    from importlib.resources import files
+    node = shutil.which("node", path="/usr/bin:/usr/local/bin:/bin")
+    if node is None:
+        pytest.skip("node is not installed")
+    script = files("sarathi").joinpath("static", "page.js").read_text()
+    part = re.search(r"const HAS_MENU.*?(?=^let |^function )", script, re.S | re.M).group(0)
+    rest = re.search(r"^const openOf.*?;\n", script, re.S | re.M).group(0)
+    done = subprocess.run([node, "-e", f"""
+        const location = {{ origin: "http://127.0.0.1:8790" }};
+        {part} let menuNow = "yantra:Workbench,samay:Schedules"; {rest}
+        console.log(openOf({{ name: "samay", open: "http://127.0.0.1:8780/#token=its-own" }}));
+        console.log(openOf({{ name: "samay", open: "http://127.0.0.1:8780/" }}));
+        console.log(openOf({{ name: "vidhi", open: "http://127.0.0.1:8785/#token=its-own" }}));
+        """], capture_output=True, text=True, timeout=20)
+    assert done.returncode == 0, done.stderr
+    keyed, plain, other = done.stdout.split()
+    house = "house=http%3A%2F%2F127.0.0.1%3A8790&menu=yantra%3AWorkbench%2Csamay%3ASchedules"
+    assert keyed == "http://127.0.0.1:8780/#token=its-own&" + house
+    assert plain == "http://127.0.0.1:8780/#" + house
+    assert other == "http://127.0.0.1:8785/#token=its-own"      # no menu there yet
+
+
 def test_the_worker_parses_and_keeps_nothing():
     # A stored page would show yesterday's chat, and somebody else's.
     import shutil

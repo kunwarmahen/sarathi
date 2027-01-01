@@ -30,10 +30,13 @@ function kept(name) {
 
 // "#token=" (the owner) or "#invite=" (a person's one-time link), taken
 // from the address bar at once either way.
+let openNext = "";      // what "#open=" asked for, until the programs are known
 function takeHash() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const fresh = hash.get("token");
   const invite = hash.get("invite") || "";
+  openNext = hash.get("open") || "";
+  if (openNext) history.replaceState(null, "", location.pathname + location.search + "#pages");
   if (fresh || invite) {
     // a view asked for alongside the key ("#settings&token=…") is kept
     const view = VIEWS.find((v) => hash.has(v));
@@ -71,6 +74,27 @@ const JOBS = { yantra: "Workbench", samay: "Schedules", prahari: "Watches", vidh
 
 const jobOf = (p) => JOBS[p.name] || p.title;
 
+// The programs whose page has this menu too: they open in this tab. Each
+// is told where the house is and what the menu says, never another
+// program's key: its menu comes back here as "#open=vidhi", and this page,
+// which has the keys, sends you on (openAsked).
+const HAS_MENU = new Set(["samay"]);
+let menuNow = "";
+
+const openOf = (p) => !HAS_MENU.has(p.name) ? p.open
+  : `${p.open}${p.open.includes("#") ? "&" : "#"}${new URLSearchParams({ house: location.origin, menu: menuNow })}`;
+const tabOf = (p) => ({ ...(HAS_MENU.has(p.name) ? {} : { target: "_blank" }),
+                        rel: "noopener noreferrer" });
+
+function openAsked(body) {
+  const name = openNext;
+  openNext = "";
+  const dash = body.memory && body.memory.dashboard;
+  const p = body.pieces.find((x) => x.name === name);
+  if (p && p.up) location.replace(openOf(p));
+  else if (name === "smritikosh" && dash && dash.up) location.replace(dash.url);
+}
+
 function program(icon, title, name, ...kids) {
   return h("article.program", {},
     icon ? h("img.logo", { src: icon, alt: "", width: 56, height: 56 }) : null,
@@ -79,7 +103,7 @@ function program(icon, title, name, ...kids) {
 
 function card(p) {
   const title = p.up
-    ? h("a.program-open", { href: p.open, target: "_blank", rel: "noopener noreferrer", title: p.url },
+    ? h("a.program-open", { href: openOf(p), ...tabOf(p), title: p.url },
         jobOf(p))
     : jobOf(p);
   return program(p.icon, title, p.title,
@@ -91,14 +115,16 @@ function card(p) {
 
 // The programs in the menu beside every view.
 function drawRail(body) {
-  const item = (name, icon, label, url, up) => h("a" + (up ? "" : ".off"), {
-    href: up ? url : "#pages", ...(up ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+  const item = (name, icon, label, url, up, tab) => h("a" + (up ? "" : ".off"), {
+    href: up ? url : "#pages", ...(up ? tab : {}),
     title: up ? `${label} (${name})` : `${label} (${name}) isn't running` },
     h("img", { src: icon, alt: "", width: 30, height: 30 }), label);
-  const items = body.pieces.filter((p) => p.icon)
-    .map((p) => item(p.title, p.icon, jobOf(p), p.open, p.up));
   const dash = body.memory && body.memory.dashboard;
-  if (dash) items.push(item("Smritikosh", "/icons/smritikosh.svg", JOBS.smritikosh, dash.url, dash.up));
+  const shown = body.pieces.filter((p) => p.icon);
+  menuNow = [...shown.map((p) => `${p.name}:${jobOf(p)}`),
+             ...(dash ? [`smritikosh:${JOBS.smritikosh}`] : [])].join(",");
+  const items = shown.map((p) => item(p.title, p.icon, jobOf(p), openOf(p), p.up, tabOf(p)));
+  if (dash) items.push(item("Smritikosh", "/icons/smritikosh.svg", JOBS.smritikosh, dash.url, dash.up, { target: "_blank", rel: "noopener noreferrer" }));
   const box = document.getElementById("rail-programs");
   const now = items.map((a) => a.outerHTML).join("");
   if (box.dataset.now === now) return;      // drawn again only when it changed
@@ -412,6 +438,7 @@ async function refresh() {
   account.setu = setu ? setu.open : null;
   document.getElementById("facts").textContent = `${up} of ${body.pieces.length} running.`;
   drawRail(body);
+  if (openNext) openAsked(body);
   const cards = body.pieces.map(card);
   if (body.memory) cards.push(memoryCard(body.memory));
   if (body.tests) cards.push(testsCard(body.tests, body.pieces.find((p) => p.name === "yantra")));
