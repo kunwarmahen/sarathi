@@ -63,6 +63,7 @@ body {
 }
 code, .mono { font-family: var(--mono); font-size: .9em; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.2; }
+h1, h2, h3, #bar-title { font-variant-numeric: lining-nums !important; }
 a { color: var(--accent-ink); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 

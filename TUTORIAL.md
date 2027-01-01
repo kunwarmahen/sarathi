@@ -1765,7 +1765,7 @@ side (*below 60* and *below 50*) is still one watch, mended.
 80? Say so in the chat (*"make the guestroom cool one 80"*), or type
 `/watches when 2 above 80`. Its name and words move with it, so
 *Cool the guestroom above 70* becomes *Cool the guestroom above 80*. You
-can do it on a page too: **Mend** on Prahari's page, or **edit** in the
+can do it on a page too: **Change** on Prahari's page, or **edit** in the
 Watches panel on the agent's page. Change `above 70` to `above 80` in
 the *When* box and the name box changes to match before you save.
 Schedules change the same way: `/schedules when 1 at 08:00`, `/schedules
@@ -2071,7 +2071,7 @@ first reading; at the computer, `prahari indriya readings
 guestroom-temp`.
 
 **Every look says why.** On Prahari's page, click any look under
-**Looks** (or a watch's **last:** line) and it opens: why it was quiet,
+**History** (or the line under its looks) and it opens: why it was quiet,
 told you or failed, what went wrong, what it picked out, what the helper
 did and said, and what the site or tool answered. *"Why didn't my
 guestroom watch fire?"* in the chat gets the same answer. At the
@@ -2588,7 +2588,7 @@ keeps them.
    warning when outside-temp drops below 35*, no model). Everything that
    starts the routine is listed there, with **Remove**. The same choices
    are on Samay's page (**New schedule → Start one of my routines**) and
-   Prahari's (**New watch** or **Mend → Then start one of my routines**).
+   Prahari's (**New watch** or **Change → Then start one of my routines**).
    Or ask in a chat: *"Start my morning brief every weekday at 7:30"*:
    your agent makes the schedule, after your yes.
 5. **When a routine asks you.** A step can be **Ask me**: the run stops
