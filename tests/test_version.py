@@ -178,7 +178,7 @@ def test_an_image_from_before_the_label_is_said_to_be_one(checkouts, monkeypatch
     answer_podman(monkeypatch, None)
     got = version.report(Config("ollama", road="podman", pages=Pages(on=False)))
     assert got["image"] == {"exists": True, "made": 1_760_000_000, "stamped": False,
-                            "behind": []}
+                            "behind": [], "set_aside": None}
     # today's checkouts are never shown as what runs
     assert all(p["running"] is None for p in got["projects"] if not p.get("here"))
     assert "built before images said their commits" in version.text(got)

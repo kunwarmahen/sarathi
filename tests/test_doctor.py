@@ -160,6 +160,14 @@ class TestAProblemAlreadyKnownIsSaid:
         amber = next(line for line in got if line.about == "image")
         assert "yantra ac1a9a7" in amber.said and "sarathi image" in amber.fix
 
+    def test_a_rolled_back_house_says_so_and_offers_no_rebuild_of_the_same_code(self):
+        got = lines(config=replace(CONFIG, road="podman"),
+                    image=lambda c: {"exists": True, "made": 0, "set_aside": 90_000,
+                                     "newer": [], "behind": []})
+        amber = [line for line in got if line.about == "image"]
+        assert len(amber) == 1 and amber[0].level == "amber" and amber[0].act is None
+        assert "rolled back" in amber[0].said and "sarathi rollback" in amber[0].fix
+
     def test_a_voice_asked_for_and_not_here_is_amber_with_the_fetch(self):
         from sarathi.config import Door
         wants = replace(CONFIG, door=Door(voices=("en_US-lessac-medium",

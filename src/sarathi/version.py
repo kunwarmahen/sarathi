@@ -136,12 +136,12 @@ def newer(repo: Path, since: str) -> int | None:
 CHANGES_AT_MOST = 20
 
 
-def changes(repo: Path, since: str) -> list[dict[str, Any]]:
-    """The commits in the checkout after ``since``, newest first: each
+def changes(repo: Path, since: str, until: str = "HEAD") -> list[dict[str, Any]]:
+    """The commits after ``since`` (up to ``until``), newest first: each
     one's short id, day and first line -- what a rebuild or restart takes
     in, by name. Empty when there are none or git can't say."""
     said = _git(["git", "-C", str(repo), "log", f"-{CHANGES_AT_MOST}",
-                 "--format=%h%x00%ct%x00%s", f"{since}..HEAD"])
+                 "--format=%h%x00%ct%x00%s", f"{since}..{until}"])
     if said.returncode != 0:
         return []
     out = []
@@ -177,6 +177,13 @@ def image_build(ref: str = podman.IMAGE) -> dict[str, Any] | None:
     if not isinstance(stamp, dict) or stamp.get("format") != BUILD_FORMAT:
         stamp = {}
     return {"made": int(made), "projects": stamp.get("projects") or {}}
+
+
+def set_aside(made: int) -> int | None:
+    """When the image `sarathi rollback` left was made, while the house is
+    back on an older one (made at ``made``); None when it isn't."""
+    other = image_build(podman.PREVIOUS)
+    return other["made"] if other and other["made"] > made else None
 
 
 def checkouts(config: Any) -> dict[str, Path]:
@@ -261,7 +268,7 @@ def report(config: Any, started: dict[str, str] | None = None) -> dict[str, Any]
         else:
             built = found["projects"]
             image = {"exists": True, "made": found["made"], "stamped": bool(built),
-                     "behind": behind()}
+                     "behind": behind(), "set_aside": set_aside(found["made"])}
     projects = []
     names = list(dict.fromkeys([*repos, *built]))
     for name in names:
@@ -311,7 +318,8 @@ def headline(got: dict[str, Any]) -> str:
         return f"Sarathi {got['sarathi']}, plain programs from their checkouts"
     if not image or not image.get("exists"):
         return f"Sarathi {got['sarathi']}, containers, but no image built yet"
-    return f"Sarathi {got['sarathi']}, containers from the image of {_day(image['made'])}"
+    return f"Sarathi {got['sarathi']}, containers from the image of {_day(image['made'])}" \
+        + (", rolled back" if image.get("set_aside") else "")
 
 
 def text(got: dict[str, Any]) -> str:
@@ -323,6 +331,9 @@ def text(got: dict[str, Any]) -> str:
     if image.get("behind"):
         lines.append(f"  still on an older image: {', '.join(image['behind'])} "
                      "(sarathi up restarts them)")
+    if image.get("set_aside"):
+        lines.append(f"  rolled back from the image of {_day(image['set_aside'])} "
+                     "(sarathi rollback returns to it)")
     unstamped = image.get("exists") and not image.get("stamped")
     for p in got["projects"]:
         run = p["running"]

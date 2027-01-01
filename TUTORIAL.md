@@ -813,6 +813,10 @@ When the projects get an update (`git pull` in their folders), run
 `sarathi image` again and then `sarathi up`: it restarts whatever runs an
 older image or older settings, and leaves the rest alone.
 
+If the update made something worse, `sarathi rollback` puts the image
+before it back, and `sarathi rollback` again returns to the new one.
+`sarathi rollback --show` only says what would change.
+
 **Back to plain programs** any time:
 
 ```bash

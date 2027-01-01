@@ -177,6 +177,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     subs.add_parser("image", help="build the image for the podman road, from the "
                                   "checkouts' committed code")
+    back = subs.add_parser("rollback", help="podman road: run the image before this one "
+                           "again; once more goes forward")
+    back.add_argument("--show", action="store_true",
+                      help="say what would change, and change nothing")
+    back.add_argument("--anyway", action="store_true",
+                      help="even when memory can't start on the older image")
+    back.add_argument("--keys", action="store_true",
+                      help="show each page's key in its address (hidden otherwise)")
     up = subs.add_parser("up", help="start Yantra, Samay and Dvara (when on), "
                          "and their pages")
     down = subs.add_parser("down", help="stop what `sarathi up` started")
@@ -1019,6 +1027,12 @@ def main(argv: list[str] | None = None) -> int:
 
                 smritikosh.refresh_dashboard(config, lambda line: print(line, flush=True))
             return made
+        if args.command == "rollback":
+            from sarathi.rollback import rollback
+
+            lines, ok = rollback(load(), args.show, args.anyway)
+            print(_veiled("\n".join(lines), args.keys))
+            return 0 if ok else 1
         if args.command == "version":
             got = version.report(_settings_or_none())
             print(json.dumps(got) if args.json_out else version.text(got))

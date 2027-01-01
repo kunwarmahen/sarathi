@@ -388,7 +388,7 @@ def build(engine: str = "podman", config: Config | None = None) -> int:
     if code == 0:
         if before and before != image_id(IMAGE):
             run([engine, "tag", before, PREVIOUS])
-            print(f"\nthe image before this one is kept as {PREVIOUS}")
+            print("\nthe image before this one is kept: `sarathi rollback` goes back to it")
         if engine == "podman" and (gone := tidy()):
             print(f"removed {gone} older image{'s' * (gone != 1)} of Sarathi's")
         inside = run([engine, "run", "--rm", "--entrypoint", "/usr/local/bin/sarathi-browser",
@@ -417,8 +417,9 @@ def tidy() -> int:
 def image_id(of: str) -> str:
     """The image a container runs, or the image a tag names now; "" when
     there is no such thing."""
-    kind = ["image", "inspect"] if of == IMAGE else ["container", "inspect"]
-    return run(["podman", *kind, "--format", "{{.Id}}" if of == IMAGE else "{{.Image}}",
+    tag = of in (IMAGE, PREVIOUS)
+    kind = ["image", "inspect"] if tag else ["container", "inspect"]
+    return run(["podman", *kind, "--format", "{{.Id}}" if tag else "{{.Image}}",
                 of]).stdout.strip()
 
 
@@ -1780,7 +1781,7 @@ def up(config: Config) -> tuple[list[str], bool]:
             # and the image it started from: `sarathi image` changes nothing
             # in a container already running
             run(["systemctl", "--user", "stop", f"{unit}.service"])
-            lines.append(f"{name:<{WIDTH}} restarting with the new image  (unit {unit})")
+            lines.append(f"{name:<{WIDTH}} restarting: the image changed  (unit {unit})")
         if active(unit):
             address = _address(config, name, url)
             lines.append(f"{name:<{WIDTH}} already running {place(name, address, owner)}  "

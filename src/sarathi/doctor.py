@@ -614,7 +614,7 @@ def _started(started: list[dict], config: Any) -> list[Line]:
 def image_state(config: Any) -> dict | None:
     """The image's age against each checkout's last commit, and the
     containers still on an older image."""
-    from sarathi import podman
+    from sarathi import podman, version
 
     if not podman.image_exists():
         return {"exists": False}
@@ -628,6 +628,8 @@ def image_state(config: Any) -> dict | None:
     label = podman.run(["podman", "image", "inspect", podman.IMAGE, "--format",
                         '{{index .Config.Labels "sarathi.voices"}}']).stdout.strip()
     voices = None if label in ("", "<no value>") else label.split()
+    # rolled back: what the newer image held isn't news, only what came after it
+    left = version.set_aside(made)
     newer = []
     try:
         repos = podman.checkouts()
@@ -639,7 +641,7 @@ def image_state(config: Any) -> dict | None:
     for name, repo in repos.items():
         said = podman.run(["git", "-C", str(repo), "log", "-1",
                            "--format=%h %ct"]).stdout.split()
-        if len(said) == 2 and said[1].isdigit() and int(said[1]) > made:
+        if len(said) == 2 and said[1].isdigit() and int(said[1]) > (left or made):
             newer.append(f"{name} {said[0]}")
     newest = podman.image_id(podman.IMAGE)
     behind = []
@@ -653,7 +655,7 @@ def image_state(config: Any) -> dict | None:
         if made_from == podman.IMAGE and podman.image_id(unit) not in ("", newest):
             behind.append(name)
     return {"exists": True, "made": made, "newer": newer, "behind": behind,
-            "voices": voices}
+            "voices": voices, "set_aside": left}
 
 
 def _image(state: dict | None, config: Any = None) -> list[Line]:
@@ -664,6 +666,13 @@ def _image(state: dict | None, config: Any = None) -> list[Line]:
                      "everything from it", "sarathi image",
                      act={"do": "image", "label": "Build it and start everything"})]
     lines = []
+    if state.get("set_aside"):
+        made, left = (time.strftime("%a %d %b %H:%M", time.localtime(state[k]))
+                      for k in ("made", "set_aside"))
+        lines.append(Line("amber", "image", f"rolled back: the house runs the image of {made}, "
+                          f"not the newer one of {left}",
+                          "sarathi rollback returns to it; or fix the code, commit, then "
+                          "sarathi image && sarathi up"))
     if state.get("newer"):
         lines.append(Line("amber", "image", "the image is older than the code: "
                           + ", ".join(state["newer"]) + " came after it",

@@ -585,7 +585,7 @@ def test_a_unit_running_an_older_image_is_restarted_after_a_build(host, world):
     host.answers[("podman", "container", "inspect")] = subprocess.CompletedProcess(
         [], 0, "sha-new\n", "")
     lines, _ = podman.up(LOCAL)
-    assert "yantra     restarting with the new image  (unit sarathi-yantra)" in lines
+    assert "yantra     restarting: the image changed  (unit sarathi-yantra)" in lines
     assert host.said("systemctl", "--user", "stop", "sarathi-yantra.service") == 1
     assert host.said("systemctl", "--user", "stop", "sarathi-samay.service") == 0
 

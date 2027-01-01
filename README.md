@@ -1172,6 +1172,23 @@ green about only what is theirs: their accounts, their schedules' runs,
 their watches, their phones, and today's allowance and hours, each
 with a fix they can use from the chat (Dvara's notes/67).
 
+### Going back: `sarathi rollback`
+
+On the containers' road, when an update turns out bad:
+
+```bash
+sarathi rollback --show        # what would change, by commit; changes nothing
+sarathi rollback               # the image before this one, and what runs it restarted
+```
+
+`sarathi image` keeps the image it replaced, one back. `rollback` swaps
+the two, so running it again goes forward. Check says the house is rolled
+back until you do that or build a newer image. Only the image goes back:
+`sarathi.toml`, conversations and the `sarathi` command stay as they are.
+When the newer image added tables to Smritikosh's memory, the older one
+can't start it, and `rollback` stops and says so (`--anyway` goes back
+without memory). [notes/42](notes/42-going-back.md)
+
 ### Which code is running: `sarathi version`
 
 A version here is worked out from the history, never bumped by hand:
