@@ -24,10 +24,16 @@ like restore). It can't run alone at night, so the doctor reminds you
 instead. The last drill is kept (``drill.json``), and Check says when it
 was, amber after 35 days or if it found something wrong.
 
+A MISTYPED PASSPHRASE IS NOT A FAILED DRILL. Nothing in the backup was
+looked at, so ``drill`` raises ``WrongPassphrase``, the command asks
+again, and nothing is written down. Check once told a person their backup
+"doesn't all come back" over a typo.
+
 WHAT IT COUNTS, AND AGAINST WHAT. Every place the manifest lists (missing
 is a finding). The rows of each program's own tables, by the names they
 hold: schedules, watches, readings, runs, conversations. The memories in
-the dump, beside how many the live store has now. Fewer memories in a
+the dump, beside how many the live store has now. Neo4j's and MongoDB's
+folders, when they are in it: read to the end, not started. Fewer memories in a
 backup than now is fine (it's last night's). Far fewer is the finding.
 """
 
@@ -50,8 +56,10 @@ RECORD = "drill.json"
 #: After this many days without a drill, Check says so.
 DUE_DAYS = 35
 #: The tables a person recognises, by the name each program gives them.
-TABLES = {"schedules": "schedules", "runs": "runs", "watches": "watches",
-          "indriyas": "readings", "sessions": "conversations", "events": "memories"}
+TABLES = {"schedule": "schedules", "run": "runs", "runs": "runs", "watch": "watches",
+          "indriya": "readings", "routines": "routines", "conversations": "conversations"}
+#: What a person calls each of Smritikosh's other stores.
+STORES = {"neo4j": "the facts graph", "mongodb": "the audit log"}
 #: A backup holding less than this share of the memories the live store
 #: has now is a finding (last night's may hold a few less).
 MEMORY_SHARE = 0.7
@@ -69,6 +77,8 @@ class Drilled:
     sqlite_bad: list[str] = field(default_factory=list)
     memories: int | None = None
     memories_now: int | None = None
+    #: store -> files in its folder, read from the pack and not started
+    stores: dict[str, int] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
     at: float = 0.0
 
@@ -163,11 +173,33 @@ def live_database(config: Any, run=subprocess.run) -> tuple[str, str] | None:
     return image, user
 
 
+def _count_tar(path: Path) -> int | None:
+    """Files in a store's tar, read to its end; None when it is cut short
+    or damaged."""
+    try:
+        with tarfile.open(path) as tar:
+            files = 0
+            for member in tar:
+                if member.isfile():
+                    files += 1
+                    data = tar.extractfile(member)
+                    left = member.size
+                    while data is not None and left:
+                        block = data.read(min(left, 1 << 20))
+                        if not block:
+                            return None
+                        left -= len(block)
+            return files
+    except (OSError, tarfile.TarError):
+        return None
+
+
 def drill(file: Path, passphrase: str, scratch: Path, *, config: Any = None,
           memories_now: int | None = None, run=subprocess.run,
           sleep=time.sleep) -> Drilled:
     """Open ``file`` in ``scratch`` (made fresh, removed after), count, and
-    restore its memories into a throwaway container."""
+    restore its memories into a throwaway container. Raises
+    ``WrongPassphrase``: that says nothing about the backup."""
     out = Drilled(file=str(file), at=time.time(), memories_now=memories_now)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     where = scratch / f"drill-{stamp}"
@@ -181,6 +213,8 @@ def drill(file: Path, passphrase: str, scratch: Path, *, config: Any = None,
                         tar.extract(member, where, filter="data")
                     except tarfile.FilterError as exc:
                         out.problems.append(f"{member.name} refused: {exc}")
+        except backup.WrongPassphrase:
+            raise
         except (backup.BackupError, OSError, tarfile.TarError, ValueError) as exc:
             out.ok = False
             out.problems.append(f"it didn't open: {exc}")
@@ -217,6 +251,15 @@ def drill(file: Path, passphrase: str, scratch: Path, *, config: Any = None,
                     out.problems.append(why)
         elif manifest.get("memory") and not dump.is_file():
             out.problems.append("the manifest says the memories are in it, and they aren't")
+        for row in manifest.get("stores") or []:
+            store = str(row.get("store"))
+            files = _count_tar(where / str(row.get("member")))
+            if not files:
+                out.ok = False
+                out.problems.append(f"{STORES.get(store, store)} ({store}) is listed in it "
+                                    "and doesn't read back")
+            else:
+                out.stores[store] = out.stores.get(store, 0) + files
         # a place missing when the backup was made was said then, and isn't
         # a backup that fails to come back; a damaged file is
         if out.sqlite_bad:
@@ -259,6 +302,8 @@ def lines(d: Drilled) -> list[str]:
     if d.memories is not None:
         out.append(f"  {d.memories} memories restored into a throwaway database"
                    + (f" (the house has {d.memories_now} now)" if d.memories_now else ""))
+    out += [f"  {STORES.get(s, s)} is in it, {n} files (read, not started)"
+            for s, n in sorted(d.stores.items())]
     out += [f"  damaged: {b}" for b in d.sqlite_bad]
     out += [f"  {p}" for p in d.problems]
     out.append("  nothing here was changed; the drill's copy is gone")

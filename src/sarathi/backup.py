@@ -139,6 +139,10 @@ class BackupError(Exception):
     """A backup or restore that can't go on, in words."""
 
 
+class WrongPassphrase(BackupError):
+    """Not a fault of the backup: nothing in it was looked at."""
+
+
 # ---- the key ----------------------------------------------------------------------
 
 
@@ -189,7 +193,7 @@ def open_key(key: dict[str, Any], passphrase: str) -> bytes:
         return AESGCM(_kdf(passphrase, _unb64(key["salt"]), key)).decrypt(
             _unb64(key["nonce"]), _unb64(key["sealed"]), public)
     except (InvalidTag, KeyError, ValueError):
-        raise BackupError("that passphrase doesn't open this backup") from None
+        raise WrongPassphrase("that passphrase doesn't open this backup") from None
 
 
 def read_key(path: Path | None = None) -> dict[str, Any] | None:

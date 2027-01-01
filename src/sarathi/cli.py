@@ -817,6 +817,10 @@ def _usage(args) -> int:
     return 0
 
 
+#: How often a mistyped passphrase is asked for again.
+PASSPHRASE_TRIES = 3
+
+
 def _drill(args, config, folder: Path) -> int:
     """`sarathi backup drill`: the newest backup (or the one named) opened in
     a throwaway folder, its memories restored into a throwaway database,
@@ -832,16 +836,28 @@ def _drill(args, config, folder: Path) -> int:
         print(f"error: no backup {pick!r} in {_home(str(folder))} (sarathi backup list)",
               file=sys.stderr)
         return 2
-    try:
-        passphrase = backup.ask_passphrase(twice=False)
-    except backup.BackupError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
     now = (_memory(config) or {}).get("memories") if config is not None else None
-    if not args.json_out:
-        print(f"opening {file.name} in a throwaway folder…", flush=True)
-    done = drill.drill(file, passphrase, state_dir() / "drills", config=config,
-                       memories_now=now if isinstance(now, int) else None)
+    # a typo is asked again; a passphrase from the environment won't change
+    tries = 1 if os.environ.get(backup.ENV_PASSPHRASE) else PASSPHRASE_TRIES
+    for left in reversed(range(tries)):
+        try:
+            passphrase = backup.ask_passphrase(twice=False)
+            if not args.json_out:
+                print(f"opening {file.name} in a throwaway folder…", flush=True)
+            done = drill.drill(file, passphrase, state_dir() / "drills", config=config,
+                               memories_now=now if isinstance(now, int) else None)
+            break
+        except backup.WrongPassphrase as exc:
+            if left:
+                print(f"{exc}; try again", file=sys.stderr)
+                continue
+            print(f"error: {exc}. Nothing in it was checked, and Check keeps the last "
+                  "drill's answer. If the passphrase is lost: sarathi backup "
+                  "--new-passphrase makes a backup with a new one", file=sys.stderr)
+            return 2
+        except backup.BackupError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     drill.keep(state_dir() / drill.RECORD, done)
     if args.json_out:
         print(json.dumps({"format": "sarathi.backup.drill.v1", **done.as_json()}, indent=2))
