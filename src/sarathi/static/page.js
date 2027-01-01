@@ -301,9 +301,13 @@ function drawAccount() {
   } else if (!me.owner && me.chat) {
     items.push(menuItem("My accounts", "A link to your own sign-ins page", askAccounts));
   }
+  const install = installItem();
+  if (install) items.push(install);
   if (!me.owner) {
     items.push(h("hr"));
     items.push(menuItem("Sign out", null, async () => {
+      // whoever signs in here next must not be shown this person's notices
+      try { await turnOff(); } catch (_) { /* the house forgets a browser that is gone */ }
       try { await api("/api/sign-out", {}); } catch (_) { /* gone already */ }
       keep(SESSION, "");
       location.reload();
@@ -447,12 +451,20 @@ async function askAccounts() {
   }
 }
 
-// Notices on a phone: the house's ntfy server and this person's own topic.
-// Shown only when there is an ntfy server; the steps work in any ntfy app.
+// Notices with the page closed: in this browser (app.js), and in the ntfy
+// app by the house's own server and this person's own topic. Each is shown
+// only when the house has it; the steps work in any ntfy app.
 async function drawPush() {
   let got;
   try { got = await api("/api/chat/push"); } catch (_) { return; }
-  if (!got.on) return;
+  const here = await browserNotices(got);
+  const about = h("p.meta", {}, "A schedule's answer, a sign-in that stopped working, and what " +
+    "your agents noticed about you show on your phone, as well as here.");
+  if (!got.on) {
+    if (here) document.getElementById("push-body").replaceChildren(about, here);
+    show("push", Boolean(here));
+    return;
+  }
   const steps = h("ol.push-steps", {},
     h("li", {}, "Install the free ntfy app (Google Play, F-Droid or the App Store)."),
     h("li", {}, h("a", { href: got.link }, "Open your notices in the ntfy app"),
@@ -464,8 +476,7 @@ async function drawPush() {
     : "ntfy here listens on this computer only, so a phone can't reach it yet: " +
       "the person running the house sets the house address (dvara.window_host).";
   document.getElementById("push-body").replaceChildren(
-    h("p.meta", {}, "A schedule's answer, a sign-in that stopped working, and what " +
-      "your agents noticed about you show on your phone, as well as here."),
+    about, ...(here ? [here, h("h3", {}, "Or in the ntfy app")] : []),
     steps, h("p.meta", {}, where),
     h("p.meta", {}, "Keep the topic to yourself: whoever has it can read your notices."));
   show("push", true);

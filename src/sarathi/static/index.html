@@ -6,9 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <title>Sarathi</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/app-touch.png">
+<meta name="apple-mobile-web-app-title" content="Sarathi">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131412" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="page.css">
 <script src="md.js" defer></script>
 <script src="page.js" defer></script>
+<script src="app.js" defer></script>
 <script src="settings.js" defer></script>
 <script src="vaani.js" defer></script>
 </head>
@@ -70,8 +76,17 @@
       <button type="submit" class="send" id="signin-go">Sign in</button>
     </form>
     <div id="signin-problem" class="warn" role="alert" hidden></div>
-    <p class="meta" id="signin-owner">Running this house? Open the address
-      <code>sarathi home</code> printed, the one ending in <code>#token=…</code>.</p>
+    <details class="push" id="signin-owner">
+      <summary>Running this house?</summary>
+      <p class="meta">Open the address <code>sarathi home</code> printed, the one ending in
+        <code>#token=…</code>. In an app's own window, paste that address here.</p>
+      <form id="key-form" class="signin-form">
+        <label for="signin-key">That address, or its key</label>
+        <input id="signin-key" type="password" autocomplete="off" spellcheck="false" required>
+        <button type="submit" class="send">Open</button>
+      </form>
+      <div id="key-problem" class="warn" role="alert" hidden></div>
+    </details>
   </section>
 
   <section id="chat" class="chat" aria-label="Chat" hidden>
@@ -136,7 +151,7 @@
     <div id="notices-waiting"></div>
     <div id="notices-rows" class="notice-rows" aria-live="polite"></div>
     <details id="push" class="push" hidden>
-      <summary>Notices on this phone</summary>
+      <summary>Notices on this device</summary>
       <div id="push-body"></div>
     </details>
   </section>
@@ -157,6 +172,13 @@
         <button type="submit" class="no" value="cancel" formnovalidate>Cancel</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="install" class="teach" aria-labelledby="h-install">
+    <h2 id="h-install">Install as an app</h2>
+    <p class="lede">An icon that opens this page in a window of its own.</p>
+    <ol id="install-steps" class="push-steps"></ol>
+    <div class="buttons"><button type="button" id="install-close" class="no">Close</button></div>
   </dialog>
 
   <dialog id="declined" class="history" aria-labelledby="h-declined">

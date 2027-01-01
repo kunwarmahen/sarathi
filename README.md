@@ -854,7 +854,7 @@ small push server, before Dvara, which gets `--ntfy <its address>` and
 `DVARA_NTFY_CLICK`, the home page. Every notice for every person (a
 schedule's answer, a sign-in that ran out, what a look back noticed) also
 goes to their own topic there, for the ntfy app on their phone. Each
-person finds their server and topic under **Notices on this phone** on
+person finds their server and topic under **Notices on this device** on
 the home page. A skill offered comes with **Keep** and **Not now**,
 pressed on the phone: the ntfy app sends the press to the home page's
 `POST /api/push/answer`, with no sign-in, and Dvara takes it only with
@@ -876,6 +876,27 @@ first (<https://docs.ntfy.sh/install/>, or set `SARATHI_NTFY`); on the
 Podman road it is its own container, `sarathi-ntfy`, from ntfy's own
 image (`docker.io/binwiederhier/ntfy:v2.11.0`), with its port added to
 the firewall line ([notes/15](notes/15-notices-on-a-phone.md)).
+
+**Notices without ntfy, and the page as an app.** The home page can be
+installed: **Install as an app**, in the menu at your name, gives it an
+icon and a window of its own. And under **Notices on this device** it can
+show notices in the browser itself, with the page closed and nothing to
+install, with the same Keep, Yes and No buttons (an iPhone draws none; a
+tap opens the page). Each person turns it on for each device; signing out
+turns it off there, and **Sign out everywhere** on all of them.
+
+| where you open the page | icon | notices in the browser |
+|---|---|---|
+| on this computer (`127.0.0.1`) | yes | yes |
+| at an https address | yes | yes (an iPhone: from the icon, not Safari) |
+| at the house's `http://` address | yes (Android: opens as a Chrome tab) | no: use ntfy |
+
+The last line is the browsers' own rule. Nothing in Sarathi makes an https
+address yet, so phones keep using ntfy for now. An icon on an iPhone
+starts with nothing Safari knew: sign in once more, or, if you run the
+house, paste the `sarathi home` address under **Running this house?**.
+The browser's maker passes the notices on, encrypted, and can't read them
+([notes/44](notes/44-the-page-as-an-app.md), dvara's note 91).
 
 Dvara also checks every Setu folder's sign-ins once a day and tells the
 person when one stopped working, and looks back over a conversation
@@ -1540,8 +1561,8 @@ opens on a phone when `[dvara] window_host` is one address (your home
 network, or Tailscale), the same address Setu's page uses; without it,
 on this computer only, and it says so. Signed in, they also get **My
 accounts**, which opens their own Setu page by the same one-time link
-`/accounts page` sends in the chat, and **Notices on this phone** when
-the house runs ntfy (above). Passwords are kept as scrypt,
+`/accounts page` sends in the chat, and **Notices on this device**
+(above). Passwords are kept as scrypt,
 links and sessions only as hashes, in `~/.local/share/sarathi/people.json`.
 ([notes/14](notes/14-everyone-in-the-house.md))
 
@@ -1691,9 +1712,11 @@ src/sarathi/
                 showing each step and the answer as it comes, md.js for
                 the answers, skills to keep  (notes/18),
                 or as the person signed in  (notes/14); My accounts and
-                Notices on this phone, for each person  (notes/15);
+                Notices on this device, for each person  (notes/15);
                 Settings, routes owner-only  (notes/16); the chat as
                 the page, Your pages and Settings behind icons  (notes/22);
+                app.js, sw.js and the manifest: the page installed as an
+                app, notices with it closed, nothing kept  (notes/44);
                 the list of conversations beside the chat, rename and
                 pin, the bell's notices  (notes/33);
                 each card linked by the name the page was opened at, and
@@ -1748,7 +1771,9 @@ plain programs, written and tested for Podman
 reach phones through ntfy in the house, and each person opens their own
 Setu page from the home page ([notes/15](notes/15-notices-on-a-phone.md));
 ntfy's own image was run, and the rest is written and tested, not yet
-run on Sarathi's roads. Every settings file is changed from the home page,
+run on Sarathi's roads. The home page as an app, and its notices through
+Google's push server, were run in real Chrome on a scratch house; no phone
+or other browser has been tried ([notes/44](notes/44-the-page-as-an-app.md)). Every settings file is changed from the home page,
 each checked by its own program ([notes/16](notes/16-every-setting-from-the-page.md)),
 and the phone is reached again from the page after it restarts, run on
 a real Nexus 6P ([notes/17](notes/17-the-phone-from-the-page.md)).

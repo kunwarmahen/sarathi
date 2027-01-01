@@ -273,7 +273,7 @@ def run(args, found: Found, *, ask: Callable[[str], str] = input,
     bot = f", a Telegram bot answering as {door.telegram}" if door.telegram else ""
     if door.ntfy_port:
         said.append(f"ntfy on port {door.ntfy_port}: each person finds how to subscribe "
-                    "under Notices on this phone, on the home page")
+                    "under Notices on this device, on the home page")
     print(f"Dvara is on in {settings_path()}: port {door.port}{bot}")
     for line in said:
         print(f"  {line}")

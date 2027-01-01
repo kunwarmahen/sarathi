@@ -40,7 +40,8 @@ sarathi up        # starts everything
 sarathi home      # prints one link
 ```
 
-Open the link `sarathi home` prints, and bookmark it. On that page, open
+Open the link `sarathi home` prints, and bookmark it (later, with Dvara
+on, **Install as an app** under your name gives it an icon). On that page, open
 **Yantra** and ask it something:
 
 > What can you do for me?

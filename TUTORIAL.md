@@ -393,6 +393,14 @@ signed in. Its **Memory** card says where the helper keeps what it
 remembers about you, and once you've done Step 7 it switches between the
 two.
 
+**Give it an icon.** On that page, press your name at the foot of the
+list, then **Install as an app**. In Chrome or Edge on this computer it
+asks once and the page gets a window and an icon of its own. On a phone it
+shows the steps: on an iPhone, Safari's Share → *Add to Home Screen*; on
+Android, Chrome's ⋮ → *Add to Home screen*. An iPhone's new icon starts
+signed out. Sign in once more there; if you run the house, open **Running
+this house?** and paste the address `sarathi home` printed.
+
 Once Dvara is on (Step 6), the page opens on a chat with the agents
 behind Dvara, filling the window, with no Telegram needed. It looks like
 the chat apps you know:
@@ -1191,6 +1199,22 @@ accounts page* to see and connect their own accounts (Gmail, say). It
 works once, on that phone, for ten minutes, the same as `/accounts page`
 in a Telegram chat.
 
+**Notices on this computer, with the page closed.** Open the home page on
+the computer Sarathi runs on (`http://127.0.0.1:8760`), press the 🔔, open
+**Notices on this device** and press **Turn on on this device**. Say yes
+to the browser. *Notices will arrive here.* shows within a few seconds,
+and from then on a schedule's answer does too, whether or not the page is
+open. A question comes with its buttons. The browser itself must be
+running. Press **Turn off on this device** to stop.
+
+Your browser's maker (Google for Chrome, Mozilla for Firefox) passes the
+notice on. It is encrypted for your browser, so they can see that one came
+and not what it says.
+
+On a phone at home the same place says *This address is plain http*:
+browsers allow this only on https, or on the computer itself. The house
+has no https address yet, so a phone uses ntfy, next.
+
 **Notices on a phone, without Telegram.** What a schedule sends waits on
 the home page until they open it. To have it show on their phone as
 well, turn on ntfy, a small push server that runs in your house:
@@ -1204,7 +1228,7 @@ On plain programs, install ntfy first (<https://docs.ntfy.sh/install/>);
 the containers bring their own. Then, on each phone:
 
 1. Install the free **ntfy** app.
-2. Open the home page, signed in, and open **Notices on this phone**.
+2. Open the home page, signed in, and open **Notices on this device**.
    Tap *Open your notices in the ntfy app*. If that doesn't open it,
    press + in the app, turn on *Use another server*, and type the
    server and topic the page shows.
@@ -1227,7 +1251,7 @@ iOS lets an app wake only through Apple, and only the public ntfy.sh
 server can ask Apple for that. On Sarathi's home page, under Settings,
 tick **Wake iPhones through ntfy.sh** and press Apply. The iPhone's
 address for your house must be the one ntfy is told: by default this
-computer's name at home with port 8793 (as **Notices on this phone**
+computer's name at home with port 8793 (as **Notices on this device**
 shows it, like `http://linux-al-ml-beast.singhs:8793`). If a phone was
 set up with the number instead (`http://192.168.1.44:8793`), type that
 in **The address your phones subscribe with**. ntfy.sh learns only that
@@ -2875,7 +2899,12 @@ moment it happens. The messages you're most likely to meet:
 | `memory: smritikosh, NOT ANSWERING` in `sarathi status` | Smritikosh's server is stopped | `sarathi up` |
 | `memory.via is smritikosh, but the image has no Smritikosh` | containers' road, image built before `sarathi smritikosh` | `sarathi image`, then `sarathi up` |
 | `ntfy not started: ntfy isn't installed here` | `[dvara] ntfy` on plain programs, with no ntfy | install it (<https://docs.ntfy.sh/install/>), or use the containers' road |
-| The phone gets no notices | it can't reach your house's address, the firewall drops 8793, or the topic was typed wrong | home Wi-Fi; run the firewall line `sarathi up` prints; copy the topic from **Notices on this phone** |
+| The phone gets no notices | it can't reach your house's address, the firewall drops 8793, or the topic was typed wrong | home Wi-Fi; run the firewall line `sarathi up` prints; copy the topic from **Notices on this device** |
+| *This browser shows notices only from an https address* | you opened the page at the house's `http://` address | on a phone use ntfy; on this computer open `http://127.0.0.1:8760` |
+| *couldn't reach its maker's push server*, or *couldn't send a first notice* | the browser or Dvara can't reach the internet | check the connection, then press the button again |
+| *Brave has this turned off* | Brave comes with Google's push service off | in Brave's settings, **Privacy and security**, turn on **Use Google services for push messaging**, restart Brave, press the button again |
+| **Notices on this device** has no **Turn on** button and no reason | Dvara is older than this, or on plain programs was set up before it | rebuild with `sarathi image`; on plain programs `uv sync --extra http` in Dvara's folder; then `sarathi up` |
+| The home page's icon opens *Can't reach the house* | the phone isn't on home Wi-Fi, or the computer is off | join it, then **Try again** |
 | `door did not come up` or `page did not come up`, and its journal says `image platform (linux/arm64/v8) does not match` | the image was built for another machine (an older `sarathi image` after an arm64 build) | `sarathi image`, then `sarathi up` |
 
 Each program also writes down what it printed:
@@ -2908,6 +2937,7 @@ the process road; `journalctl --user -u sarathi-yantra` (or `-door`,
 | Who in the house can sign in to the home page | `~/.local/share/sarathi/people.json` (only you; passwords kept as hashes) |
 | What an agent noticed about someone, waiting for their `/remember` | `~/dvara/state/offered.json` (only you) |
 | The key each person's ntfy topic is made from | `~/dvara/state/ntfy.key` (only you) |
+| Which browsers show whose notices, and the key they know this house by | `~/dvara/state/webpush.json` and `webpush.key` (only you) |
 | Which stopped sign-ins people were already told about | `~/dvara/state/signins.json` (only you) |
 | Who chose to hear answers read aloud, and in whose voice (`/voice`) | `~/dvara/state/voice.json` (only you) |
 | The voices answers are read in (plain programs) | `~/.local/share/piper/voices/` |

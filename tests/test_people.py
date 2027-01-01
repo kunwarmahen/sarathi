@@ -221,6 +221,16 @@ def test_a_signed_out_device_is_turned_away(signed, kept):
                 token="")[0] == 403
 
 
+def test_signing_someone_out_everywhere_turns_their_notices_off_too(signed, kept,
+                                                                   door):  # noqa: F811
+    # A phone they lost would otherwise go on showing what is sent to them.
+    claim(signed, invited(kept))
+    status, got = send(signed, "/api/people/priya/sign-out", {})
+    assert status == 200 and got["said"] == "priya signed out on 1 device"
+    method, path, body = door.heard[-1]
+    assert path.startswith("/web/push/forget?actor=priya") and body == {"actor": "priya"}
+
+
 def test_the_owners_key_still_opens_everything(signed):
     assert ask(signed, "/api/me").json()["owner"] is True
     assert ask(signed, "/api/pieces").json()["people"] is True

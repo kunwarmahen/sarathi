@@ -360,7 +360,8 @@ def door():
                 return
             if self.path.startswith("/web/push"):
                 actor = self.path.split("actor=")[1].split("&")[0]
-                return self._answer(200, {"topic": f"dvara-{actor}-0123456789abcdef"})
+                return self._answer(200, {"topic": f"dvara-{actor}-0123456789abcdef",
+                                          "key": "house-key", "devices": ["ab12"]})
             self._answer(200, {"lines": [{"id": 1, "who": "notice", "text": "2 new mails"}],
                                "agents": ["greeter"], "busy": [], "asks": [], "holds": []})
 
@@ -743,3 +744,74 @@ def test_vaani_has_a_card_of_its_own_opened_with_the_key_vaani_keeps(keys, monke
     assert card.port == 9797 and card.token() == "vaani-page-key-0123456789"
     monkeypatch.setattr(services, "voicing", lambda config, env=None: False)
     assert "vaani" not in [p.name for p in pages(voiced)]          # off: no card
+
+
+# ---- the page as an app, and notices with it closed (app.js, sw.js) ---------------
+
+def test_the_page_can_be_installed_and_every_icon_it_names_is_there(served):
+    page = get(served, "/", token="").text
+    assert 'rel="manifest"' in page and 'rel="apple-touch-icon"' in page
+    manifest = get(served, "/manifest.webmanifest", token="").json()
+    assert manifest["display"] == "standalone" and manifest["start_url"] == "/"
+    names = [i["src"] for i in manifest["icons"]] + ["icons/app-touch.png"]
+    assert {"192x192", "512x512"} <= {i["sizes"] for i in manifest["icons"]}
+    for name in names:
+        with urllib.request.urlopen(served.url.rstrip("/") + "/" + name, timeout=5) as res:
+            raw = res.read()
+            assert res.headers["Content-Type"] == "image/png"
+        side = int.from_bytes(raw[16:20], "big")
+        said = next((i["sizes"] for i in manifest["icons"] if i["src"] == name), "180x180")
+        assert raw.startswith(b"\x89PNG") and f"{side}x{side}" == said
+    policy = get(served, "/").headers["content-security-policy"]
+    assert "manifest-src 'self'" in policy and "worker-src 'self'" in policy
+    # the manifest is public, so it can't carry the key an icon would open with
+    assert GOOD not in json.dumps(manifest)
+
+
+def test_the_worker_parses_and_keeps_nothing():
+    # A stored page would show yesterday's chat, and somebody else's.
+    import shutil
+    import subprocess
+    from importlib.resources import files
+    static = files("sarathi").joinpath("static")
+    worker = static.joinpath("sw.js").read_text()
+    for store in ("caches", "indexedDB", "localStorage", "Authorization"):
+        assert store not in worker
+    node = shutil.which("node", path="/usr/bin:/usr/local/bin:/bin")
+    if node is None:
+        pytest.skip("node is not installed")
+    for name in ("sw.js", "app.js"):
+        done = subprocess.run([node, "--check", str(static.joinpath(name))],
+                              capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+
+
+def test_notices_in_a_browser_need_no_ntfy(chatting, door):
+    got = get(chatting, "/api/chat/push").json()
+    assert got == {"on": False, "key": "house-key", "devices": ["ab12"]}
+    assert get(chatting, "/api/chat/push", token="wrong").status_code == 401
+
+
+def test_a_browser_is_turned_on_and_off_only_for_who_is_signed_in(chatting, door):
+    sub = {"endpoint": "https://fcm.googleapis.com/x", "keys": {}}
+    status, _ = send(chatting, "/api/chat/push/device", {"subscription": sub, "actor": "ravi"})
+    method, path, body = door.heard[-1]
+    assert status == 200 and path.startswith("/web/push/device?actor=mahen")
+    assert body["actor"] == "mahen" and body["subscription"] == sub
+    status, _ = send(chatting, "/api/chat/push/forget", {"endpoint": sub["endpoint"]})
+    assert status == 200 and door.heard[-1][2] == {"endpoint": sub["endpoint"],
+                                                   "actor": "mahen"}
+    # with no endpoint Dvara would forget every device: never by a slip of the page
+    asked = len(door.heard)
+    assert send(chatting, "/api/chat/push/forget", {})[0] == 400
+    for path in ("device", "forget"):
+        assert send(chatting, f"/api/chat/push/{path}", {"endpoint": "x"}, "wrong")[0] == 401
+    assert len(door.heard) == asked
+
+
+def test_a_press_from_our_own_worker_says_so(chatting, door):
+    press = {"actor": "priya", "agent": "minder", "offer": "1", "word": "keep", "mark": "ab"}
+    send(chatting, "/api/push/answer", {**press, "via": "page"}, token="none")
+    assert door.heard[-1][2]["via"] == "page"
+    send(chatting, "/api/push/answer", {**press, "via": "elsewhere"}, token="none")
+    assert "via" not in door.heard[-1][2]

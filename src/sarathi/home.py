@@ -54,12 +54,15 @@ reaches the browser, the way Dvara's own page keeps it:
     GET  /api/chat/steps/export?line=   the same, as a file for a bug report
     GET  /api/chat/steps/picture?line=&step=&n=   a picture a step's tool returned
     POST /api/chat/accounts-page  {}: a one-time link to your own Setu page
-    GET  /api/chat/push           your ntfy server and topic, for notices on a phone
+    GET  /api/chat/push           how your notices reach you with the page closed: the key a
+                                  browser subscribes with, your ntfy server and topic
+    POST /api/chat/push/device    {"subscription"}: notices on in this browser (app.js)
+    POST /api/chat/push/forget    {"endpoint"}: and off again
     GET  /api/chat/notices        what was sent to you unasked, and how far you've read
     POST /api/chat/notices/read   {"upto": N}: read up to there, on every page you open
     POST /api/chat/remember       {"agent", "keep"|"decline": [fact, …]}: a look back's
                                   notice answered from its Keep and No (Dvara's /web/remember)
-    POST /api/push/answer         Keep / Not now pressed on a phone's ntfy notice:
+    POST /api/push/answer         Keep / Not now pressed on a notification, ntfy's or ours:
                                   no sign-in, Dvara takes it only with its own mark
 
 EVERYONE IN THE HOUSE, EACH THEIR OWN CHAT. The other people in
@@ -202,6 +205,9 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/page.js": ("page.js", "text/javascript; charset=utf-8"),
           "/settings.js": ("settings.js", "text/javascript; charset=utf-8"),
           "/vaani.js": ("vaani.js", "text/javascript; charset=utf-8"),
+          "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+          "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
+          "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
           "/md.js": ("md.js", "text/javascript; charset=utf-8"),
           "/page.css": ("page.css", "text/css; charset=utf-8"),
           "/favicon.svg": ("favicon.svg", "image/svg+xml")}
@@ -211,9 +217,14 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
 ICONS = ("yantra", "samay", "prahari", "vidhi", "vaani", "setu", "dvara", "sparsh")
 STATIC.update({f"/icons/{n}.svg": (f"icons/{n}.svg", "image/svg+xml")
                for n in (*ICONS, "smritikosh")})
+#: The page's own icon as an app, which phones want as pictures: favicon.svg
+#: at the sizes the manifest names, and square for the ones a phone rounds.
+STATIC.update({f"/icons/app-{n}.png": (f"icons/app-{n}.png", "image/png")
+               for n in ("192", "512", "maskable", "touch")})
 
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; "
           "connect-src 'self'; img-src 'self' data: blob:; media-src blob:; "
+          "manifest-src 'self'; worker-src 'self'; "
           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 
@@ -1035,6 +1046,8 @@ def _handler(server: HomeServer):
             if body is None:
                 return None
             press = {k: str(body.get(k) or "") for k in ("agent", "offer", "word", "mark")}
+            if body.get("via") == "page":      # our own worker shows the answer itself
+                press["via"] = "page"
             try:
                 return self._json(200, server.chat.json(
                     "POST", "/push/answer", press, actor=str(body.get("actor") or "")))
@@ -1042,19 +1055,24 @@ def _handler(server: HomeServer):
                 return self._json(exc.status, {"detail": str(exc)})
 
         def _push(self, who: Who) -> None:
-            """How this person subscribes to their notices in the ntfy app:
-            the house's ntfy server and their own topic, which Dvara keeps."""
+            """How this person gets their notices with the page closed: in a
+            browser (the key it subscribes with, and which already did), and
+            in the ntfy app (the house's server and their own topic). Dvara
+            keeps both."""
             server_url = server.home.config.ntfy_url()
-            if server_url is None or server.chat is None:
+            if server.chat is None:
                 return self._json(200, {"on": False})
             try:
-                topic = server.chat.json("GET", "/web/push", actor=who.actor).get("topic")
+                got = server.chat.json("GET", "/web/push", actor=who.actor)
             except ChatError as exc:
                 return self._json(exc.status, {"detail": str(exc)})
-            if not topic:
-                return self._json(200, {"on": False})
+            topic = got.get("topic")
+            browser = {"key": got.get("key"), "devices": got.get("devices") or []}
+            if not topic or server_url is None:
+                return self._json(200, {"on": False, **browser})
             hostport = urlparse(server_url).netloc
             return self._json(200, {"on": True, "server": server_url, "topic": topic,
+                                    **browser,
                                     "link": f"ntfy://{hostport}/{topic}?secure=false",
                                     "house": server.home.config.people_host() is not None})
 
@@ -1356,6 +1374,14 @@ def _handler(server: HomeServer):
                 gone = server.people.sign_out(name)
             except PeopleError as exc:
                 return self._json(409, {"detail": str(exc)})
+            if server.chat is not None:
+                # a phone they lost must not go on showing their notices
+                try:
+                    server.chat.json("POST", "/web/push/forget", {}, actor=name)
+                except ChatError as exc:
+                    return self._json(200, {"said": f"{name} signed out on {gone} device"
+                                            f"{'s' if gone != 1 else ''}, but notices on "
+                                            f"those devices couldn't be turned off: {exc}"})
             return self._json(200, {"said": f"{name} signed out on {gone} "
                                             f"device{'s' if gone != 1 else ''}"})
 
@@ -1573,6 +1599,20 @@ def _handler(server: HomeServer):
                 if who is None:
                     return None
                 return self._chat(who, "POST", "/web/accounts-page", {})
+            if parts in (["api", "chat", "push", "device"], ["api", "chat", "push", "forget"]):
+                # notices in this browser, on or off; only their own
+                who = self._who()
+                if who is None:
+                    return None
+                body = self._body(8192)
+                if body is None:
+                    return None
+                if parts[-1] == "device":
+                    return self._chat(who, "POST", "/web/push/device", {
+                        "subscription": body.get("subscription"), "name": self._device()})
+                if not isinstance(body.get("endpoint"), str) or not body["endpoint"]:
+                    return self._json(400, {"detail": "which browser? (endpoint)"})
+                return self._chat(who, "POST", "/web/push/forget", {"endpoint": body["endpoint"]})
             if parts == ["api", "chat", "declined"]:
                 # one they turned down, offered again (not kept); only their own
                 who = self._who()
