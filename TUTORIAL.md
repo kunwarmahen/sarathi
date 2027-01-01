@@ -2227,6 +2227,13 @@ a mail or place a trade.
    Samay runs it each weekday and the brief arrives in this chat.
 4. **Want one now?** *"Brief me now."*
 
+**Or the quick one.** Step 13 has a morning brief drawn once: the
+weather, today's calendar, your mail and the headlines, in about a
+minute, in the same order every day. The agent's brief here reads more
+(money, to-dos, the phone) but can take ten minutes or longer on a model
+at home, and its shape changes. Use one or the other: with both on a
+schedule you get two briefs.
+
 The phone part reads the battery and missed calls without touching the
 screen, so the brief doesn't wait for the phone or ask you to unlock it.
 An iPhone tells its battery but not its calls. Last night's tests come
@@ -2520,8 +2527,8 @@ house. The program that does it is **Vaani**; it answers through Dvara
 
 Step 10's brief is your agent deciding each morning how to write it. A
 **routine** is the steps written down once, so they run the same way
-every time: *fetch the weather, my mail and the headlines at the same
-time, have the model write one short brief, send it to me.* Or: *look up
+every time: *fetch the weather, my calendar, my mail and the headlines at
+the same time, have the model write one short brief, send it to me.* Or: *look up
 a price; if it's under my line, ask me before you make a plan.* Vidhi
 keeps them.
 
@@ -2533,15 +2540,16 @@ keeps them.
 2. **Install a ready one.** Under **Ready to install**, open **Morning
    brief**. It lists everything it touches; **Look inside** shows every
    step as it was drawn, read only, with anything worth a second look in
-   red (there's nothing in the brief). Fill
+   red (for the brief: it opens your calendar signed in as you, and only
+   reads it). Fill
    its blanks (your latitude and longitude, fahrenheit or celsius, which
    Gmail account: a list of the ones you connected in Setu) and press
    **Install**. A blank that names a reading (the *Cold night warning*'s
    *Which reading*) is a list of your Prahari readings, each with its
    value now.
 3. **Run it.** **Run now** on its card. Under **Runs**, open the run:
-   each step, what it gave, and why a step was skipped. The weather, mail
-   and headlines are fetched at the same time; the brief comes to your
+   each step, what it gave, and why a step was skipped. The weather, calendar,
+   mail and headlines are fetched at the same time; the brief comes to your
    chat. Press **Draw** to see the same run on the canvas: each box says
    what it gave last time (*✓ 31*, *✓ yes*, *– skipped*). Click a box,
    then **Try this step**, to see what it gives now: a reading is read
@@ -2599,7 +2607,12 @@ it by itself, and `/routines drop 1 samay:ID` (the words `/routines 1`
 gives) stops one.
 
 **Which model.** A routine asks the model only where a step says *ask*;
-the morning brief asks once. `qwen3.8` wrote it in about half a minute.
+the morning brief asks once. With `qwen3.8` the whole run takes about a
+minute. If the calendar, mail or headlines can't be read,
+its last line says so (*Couldn't read: mail.*): sign in to that account
+again on Setu's page. For one you don't use, press **Draw**, delete its
+step, and take its lines (*My unread mail …* and `{{mail}}`) out of
+**Write the brief**.
 
 **Sharing one.** A routine can be published to a marketplace, where a
 reviewer reads it and signs it before anyone can install it, and you

@@ -232,8 +232,8 @@ With [Vidhi](https://github.com/kunwarmahen/vidhi) beside the other
 checkouts, `up` starts it too (its own container on the podman road),
 Dvara gets `--vidhi`, and Vidhi's card is on the home page. A routine is
 a few steps you draw once on Vidhi's page (a morning brief that fetches
-the weather, your mail and the headlines side by side and writes them
-into one message), started by **Run now**, `/routines run 1` in a chat,
+the weather, your calendar, your mail and the headlines side by side and
+writes them into one message), started by **Run now**, `/routines run 1` in a chat,
 your agent, a Samay schedule (`--runner vidhi`) or a Prahari watch
 (`--routine`); its card's **What starts it**, Samay's and Prahari's pages
 and `/routines at` / `on` in a chat make those for you. A run that asks you puts the question in your chat with
