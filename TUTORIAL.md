@@ -2563,17 +2563,18 @@ keeps them.
    up`.) With `[house]` (Step 6), `sarathi up` prints a firewall line
    that now names port 8786; run it once, so Vidhi's page opens from your
    phone too.
-2. **Install a ready one.** Under **Ready to install**, open **Morning
-   brief**. It lists everything it touches; **Look inside** shows every
+2. **Install a ready one.** Under **Get more**, press **Install** beside
+   **Morning brief**. It lists everything it touches; **Look inside** shows every
    step as it was drawn, read only, with anything worth a second look in
    red (for the brief: it opens your calendar signed in as you, and only
    reads it). Fill
    its blanks (your latitude and longitude, fahrenheit or celsius, which
    Gmail account: a list of the ones you connected in Setu) and press
-   **Install**. A blank that names a reading (the *Cold night warning*'s
+   **Install it**. A blank that names a reading (the *Cold night warning*'s
    *Which reading*) is a list of your Prahari readings, each with its
    value now.
-3. **Run it.** **Run now** on its card. Under **Runs**, open the run:
+3. **Run it.** **Run now** on its row. Its steps hang there in order, and
+   turn green as they finish. Under **Runs**, open the run:
    each step, what it gave, and why a step was skipped. The weather, calendar,
    mail and headlines are fetched at the same time; the brief comes to your
    chat. Press **Draw** to see the same run on the canvas: each box says
@@ -2582,7 +2583,7 @@ keeps them.
    and a check checks, but a question or a message is only written out,
    never sent. Under each field, *Reads as* says `{{temp}}` in words
    (*«The temperature now» (31)*).
-4. **Every morning.** On the card, open **What starts it**. Type *at
+4. **Every morning.** Press **Change**, and find **What starts it**. Type *at
    7:30 on mon-fri* and **Add** (a Samay schedule), or pick a reading,
    *below*, a number and **Add** (a Prahari watch: *start the cold night
    warning when outside-temp drops below 35*, no model). Everything that
@@ -2609,8 +2610,8 @@ keeps them.
    for you** and press Enter. ntfy's buttons can't take words. No answer
    in time counts as no.
 6. **Draw your own.** **New routine**: add steps with the buttons along
-   the top (*call*, *ask*, *read*, *check*, *ask me*, *wait*, *tell me*,
-   *repeat*), click one to fill it in, and drag from its right dot onto
+   the top (*Call a tool*, *Ask the model*, *Check a value*, *Ask me* and the
+   rest), click one to fill it in, and drag from its right dot onto
    the step that should wait for it. The bar at the bottom says what's
    wrong, or the order it will run in and what it touches. **Save**.
    A **repeat** does some steps again, every so often, until a check
@@ -2629,8 +2630,8 @@ keeps them.
    Home Assistant: **Set a thermostat** and **Turn something on or off**.
    Pick your Home Assistant from the list, type the device's name there
    (*climate.upstairs*, *fan.bedroom*; ask your agent *"what are my
-   thermostats called in Home Assistant?"*), and press **Install**. Then
-   under **What starts it** pick `outside-temp`, *below*, 60, **Add**. It
+   thermostats called in Home Assistant?"*), and press **Install it**. Then
+   press **Change**, and under **What starts it** pick `outside-temp`, *below*, 60, **Add**. It
    does nothing if the device is already so, and it looks again before it
    tells you it's done. Use these instead of a watch that asks your agent
    when the same thing should happen every time.
