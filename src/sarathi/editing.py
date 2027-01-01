@@ -613,6 +613,8 @@ def sarathi_apply(changes: dict) -> Config:
         folder = str(b.get("folder") or kept.folder).strip()
         config = replace(config, backup=replace(
             kept, folder=folder, also=tuple(also), copy_to=tuple(copy_to),
+            copy_keep=kept.copy_keep if b.get("copy_keep") in (None, "") else
+            _num(b.get("copy_keep"), "how many copies are kept", low=0, high=10_000),
             keep=kept.keep if b.get("keep") in (None, "") else
             _num(b.get("keep"), "how many backups are kept", low=0, high=10_000)))
     if "usage" in changes:

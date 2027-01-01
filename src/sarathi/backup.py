@@ -72,6 +72,7 @@ programs writing into folders being replaced would ruin both.
 from __future__ import annotations
 
 import base64
+import contextlib
 import fnmatch
 import getpass
 import hashlib
@@ -862,6 +863,8 @@ def _db_name(config: Config | None) -> dict[str, str] | None:
                                         "container": config.smritikosh.database}
 
 
+#: A copy's name until it is whole.
+PARTIAL = ".partial"
 #: Where removable disks are mounted: a folder under one of these whose
 #: disk isn't mounted is a disk unplugged, not a folder to make.
 DISKS = ("/media/", "/mnt/", "/run/media/", "/Volumes/")
@@ -873,13 +876,12 @@ def missing_disk(folder: Path) -> str | None:
     disk would be -- that would put the backup on this computer's own
     disk, under a name that says it's on the other one."""
     folder = folder.expanduser()
-    if folder.is_dir():
-        return None if os.access(folder, os.W_OK) else f"{folder} can't be written to"
-    if not str(folder).startswith(DISKS):
-        return None
-    there = next(p for p in folder.parents if p.is_dir())
-    if there.is_mount() and there != Path(there.anchor):
-        return None                      # the disk is in; the folder is made on it
+    # a folder left behind where a disk used to be is still this computer's
+    if not str(folder).startswith(DISKS) or any(
+            p.is_mount() for p in (folder, *folder.parents)
+            if f"{p}/".startswith(DISKS)):       # not /run, a mount of its own
+        return f"{folder} can't be written to" \
+            if folder.is_dir() and not os.access(folder, os.W_OK) else None
     return f"{folder} isn't there: is its disk plugged in?"
 
 
@@ -972,25 +974,79 @@ def _remote(place: str) -> tuple[str, str] | None:
     return host, folder or "."
 
 
-def copy_off(file: Path, places: tuple[str, ...] | list[str], *,
+def _whole_copy(file: Path, folder: Path) -> None:
+    """``file`` in ``folder``, under its name only once it is all there: a
+    disk pulled out half way leaves a ``.partial``, never half a backup that
+    looks like one. Read back from the disk, not from memory, and compared."""
+    for left in folder.glob(f".sarathi-*{SUFFIX}{PARTIAL}"):
+        left.unlink()                    # an earlier night's, cut short
+    staged = folder / f".{file.name}{PARTIAL}"
+    wrote, back = hashlib.sha256(), hashlib.sha256()
+    try:
+        with file.open("rb") as src, staged.open("wb") as out:
+            while block := src.read(1 << 20):
+                wrote.update(block)
+                out.write(block)
+            out.flush()
+            os.fsync(out.fileno())
+        with staged.open("rb") as got:
+            if hasattr(os, "posix_fadvise"):
+                os.posix_fadvise(got.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+            while block := got.read(1 << 20):
+                back.update(block)
+        if back.digest() != wrote.digest():
+            raise BackupError("the copy read back different from the backup: the disk "
+                              "may be failing")
+        was = file.stat()
+        os.utime(staged, (was.st_atime, was.st_mtime))
+        os.replace(staged, folder / file.name)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            staged.unlink(missing_ok=True)
+        raise
+
+
+def prune_copies(folder: Path, file: Path, keep: int) -> list[str]:
+    """The newest ``keep`` of THIS computer's backups in ``folder`` kept, by
+    the time in their names: a disk two computers share keeps the other's."""
+    mine = re.fullmatch(rf"(sarathi-.+-)\d{{8}}-\d{{6}}{re.escape(SUFFIX)}", file.name)
+    if keep <= 0 or mine is None:
+        return []
+    same = re.compile(rf"{re.escape(mine.group(1))}\d{{8}}-\d{{6}}{re.escape(SUFFIX)}")
+    there = sorted((p for p in folder.iterdir() if p.is_file() and same.fullmatch(p.name)),
+                   key=lambda p: p.name, reverse=True)
+    for old in there[keep:]:
+        old.unlink()
+    return [p.name for p in there[keep:]]
+
+
+def copy_off(file: Path, places: tuple[str, ...] | list[str], *, keep: int = 0,
              run: Callable[..., subprocess.CompletedProcess] = subprocess.run,
              say: Callable[[str], None] = lambda _line: None) -> list[tuple[str, str | None]]:
     """``file`` copied to each place: (place, None) when it got there, else
     (place, why not). Another computer is reached by SSH with its key alone
     (``BatchMode``: a password prompt would hang a night's run), the folder
     made there first. The file is sealed, so it is safe anywhere it lands.
-    Nothing is pruned there: that computer's copies are its own to keep."""
+    A folder here (a USB disk) keeps the newest ``keep`` of this computer's;
+    another computer's copies are its own to keep."""
     done = []
     for place in places:
         far = _remote(place)
         try:
             if far is None:
                 folder = Path(place).expanduser()
-                gone = missing_disk(folder)
-                if gone:
-                    raise BackupError(gone)
+                away = missing_disk(folder)
+                if away:
+                    raise BackupError(away)
                 folder.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(file, folder / file.name)
+                _whole_copy(file, folder)
+                try:
+                    gone = prune_copies(folder, file, keep)
+                except OSError as exc:   # the copy is there all the same
+                    say(f"older copies in {place} couldn't be removed: {exc}")
+                else:
+                    if gone:
+                        say(f"older copies removed from {place}: {', '.join(gone)}")
             else:
                 host, folder = far
                 ssh = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]

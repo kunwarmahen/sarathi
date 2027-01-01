@@ -1245,14 +1245,18 @@ folder = "~/sarathi-backups"   # where it is written; a USB disk's folder too
 keep = 7                       # the newest N kept there; 0 keeps all
 also = ["~/keys"]              # places of yours no program keeps
 copy_to = ["pi.local:sarathi-backups"]  # each new one copied there too (SSH, by key; or a folder)
+copy_keep = 7                  # the newest N kept in a copy_to folder here; 0 (unless set) keeps all
 ```
 
 `sarathi backup set --folder F --keep N --also PATH --no-also PATH
---copy-to PLACE --no-copy-to PLACE`
+--copy-to PLACE --no-copy-to PLACE --copy-keep N`
 writes the same table, through the same check as Settings, and makes no
 backup. A folder under `/media`, `/mnt` or `/run/media` whose disk
 isn't mounted is refused at backup time ("is its disk plugged in?")
-instead of being made on this computer's disk. `sarathi backup list`
+instead of being made on this computer's disk. A copy to a folder (a USB
+disk) is read back and compared before it gets its name, so a disk pulled
+out half way leaves no half backup that looks whole. `copy_keep` removes
+only this computer's own older copies there. `sarathi backup list`
 numbers what's there, newest first; `sarathi backup delete N|FILE...`
 (or `--all-but N`) deletes after a yes, only `*.sarathi-backup` files,
 only in that folder.

@@ -110,7 +110,7 @@ KNOWN: dict[str, set[str]] = {
     "phone": {"on", "address", "wda", "awake"},
     "memory": {"via"},
     "house": {"name", "address"},
-    "backup": {"folder", "keep", "also", "copy_to"},
+    "backup": {"folder", "keep", "also", "copy_to", "copy_keep"},
     "usage": {"day_usd", "day_minutes"},
     "smritikosh": {"checkout", "port", "database", "volume", "db_port", "full", "neo4j",
                    "mongodb", "redis", "dashboard", "dashboard_port"},
@@ -267,6 +267,9 @@ class Backup:
     #: computer's folder over SSH (``pi.local:sarathi-backups``,
     #: ``me@nas:/backups``) or a folder here (a second disk).
     copy_to: tuple[str, ...] = ()
+    #: The newest this many of this computer's are kept in each ``copy_to``
+    #: folder; 0 keeps every one. Another computer's are its own to keep.
+    copy_keep: int = 0
 
     def path(self) -> Path:
         return Path(self.folder).expanduser()
@@ -735,6 +738,10 @@ def parse(text: str, where: str = "sarathi.toml") -> Config:
     if isinstance(keep, bool) or not isinstance(keep, int) or keep < 0:
         raise ConfigError(f"{where}: backup.keep must be how many to keep (0: all), "
                           f"not {keep!r}")
+    copy_keep = kept.get("copy_keep", Backup.copy_keep)
+    if isinstance(copy_keep, bool) or not isinstance(copy_keep, int) or copy_keep < 0:
+        raise ConfigError(f"{where}: backup.copy_keep must be how many copies to keep "
+                          f"(0: all), not {copy_keep!r}")
     also = kept.get("also", [])
     if not isinstance(also, list) or not all(isinstance(a, str) and a.strip() for a in also):
         raise ConfigError(f"{where}: backup.also must be a list of paths, like "
@@ -747,7 +754,7 @@ def parse(text: str, where: str = "sarathi.toml") -> Config:
                           "\"me@nas:/backups\")")
     backup = Backup(folder=kept.get("folder") or Backup.folder, keep=keep,
                     also=tuple(a.strip() for a in also),
-                    copy_to=tuple(c.strip() for c in copy_to))
+                    copy_to=tuple(c.strip() for c in copy_to), copy_keep=copy_keep)
     used = data.get("usage", {})
     day_usd, day_minutes = used.get("day_usd", 0), used.get("day_minutes", 0)
     if isinstance(day_usd, bool) or not isinstance(day_usd, (int, float)) or day_usd < 0:
@@ -943,12 +950,15 @@ def _render_backup(backup: Backup) -> str:
 # is written (a USB disk's folder, too); keep: the newest this many are
 # kept there, 0 for all; also: places of yours no program keeps;
 # copy_to: where each new one is copied too, off this computer (another
-# computer's folder over SSH, by its key: no password is asked).
+# computer's folder over SSH, by its key: no password is asked; or a USB
+# disk's folder); copy_keep: the newest this many kept in a copy_to
+# folder here, 0 for all.
 [backup]
 folder = "{backup.folder}"
 keep = {backup.keep}
 {also}
 {copy_to}
+copy_keep = {backup.copy_keep}
 """
 
 

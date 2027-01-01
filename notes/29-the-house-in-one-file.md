@@ -330,7 +330,18 @@ or *NOT COPIED to …: why*, and a failed one makes `sarathi backup` end
 with 1, as a part left out does, so a night's run (Samay) shows it
 failed. The backup here is still made and kept.
 
-Nothing is pruned elsewhere: how many that computer keeps is its own.
+**A USB DISK FILLS UP.** At 2.4 GB a night a 64 GB disk is full in a
+month, and every copy after that fails. `copy_keep = 7` keeps the newest
+seven of this computer's backups in each `copy_to` folder here, by the
+time in their names. Another computer's backups on the same disk stay,
+and nothing is removed until the new copy is whole. 0, the default, keeps
+all. Over SSH nothing is pruned: how many that computer keeps is its own.
+
+**WHOLE, OR NOT THERE.** A copy is written under a temporary name, read
+back from the disk and compared, and only then given its own. A disk pulled
+out half way leaves no half backup that looks like one. And a folder left
+under `/media` or `/mnt` where a disk used to be is still this computer's
+own disk, so it's refused like a disk that isn't plugged in.
 
 Live, here: a folder copy landed; `localhost:` with no key known said
 *"this computer hasn't met localhost yet…"*; `nosuchhost.invalid:` said

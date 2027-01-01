@@ -257,6 +257,9 @@ def build_parser() -> argparse.ArgumentParser:
                       "computer's folder over SSH (pi.local:sarathi-backups) or a folder")
     sets.add_argument("--no-copy-to", dest="no_copy_to", action="append", default=[],
                       metavar="PLACE", help="stop copying there")
+    sets.add_argument("--copy-keep", dest="copy_keep", type=int, metavar="N",
+                      help="how many copies are kept in a --copy-to folder here (0: all); "
+                      "another computer's are its own to keep")
     used = subs.add_parser("usage", help="what the house's models did today: each "
                            "program's turns, local or billed, tokens, minutes, dollars")
     used.add_argument("--days", type=int, default=1, metavar="N",
@@ -697,7 +700,8 @@ def run_backup(*, to: str | None = None, keep: int | None = None,
     made = backup.make(places, key, folder, config=config, problems=problems, say=say)
     made.removed = backup.prune(folder, settings.keep if keep is None else keep)
     if made.file is not None:
-        made.copies = backup.copy_off(made.file, settings.copy_to, say=say)
+        made.copies = backup.copy_off(made.file, settings.copy_to,
+                                      keep=settings.copy_keep, say=say)
     return made
 
 
@@ -877,7 +881,8 @@ def _backup_kept(args) -> int:
     if args.backup_cmd == "set":
         changes = {"folder": args.folder, "keep": args.keep_n,
                    "add_also": args.also, "drop_also": args.no_also,
-                   "add_copy_to": args.copy_to, "drop_copy_to": args.no_copy_to}
+                   "add_copy_to": args.copy_to, "drop_copy_to": args.no_copy_to,
+                   "copy_keep": args.copy_keep}
         if any(v not in (None, []) for v in changes.values()):
             try:
                 settings = editing.sarathi_apply({"backup": changes}).backup
@@ -888,7 +893,9 @@ def _backup_kept(args) -> int:
         also = ", ".join(settings.also) or "nothing else"
         print(f"folder: {settings.folder}\nkeep:   "
               f"{settings.keep or 'every one'}\nalso:   {also}\ncopied: "
-              f"{', '.join(settings.copy_to) or 'nowhere else'}")
+              f"{', '.join(settings.copy_to) or 'nowhere else'}"
+              + (f" (the newest {settings.copy_keep} kept in a folder here)"
+                 if settings.copy_to and settings.copy_keep else ""))
         gone = backup.missing_disk(settings.path())
         if gone:
             print(f"note: {gone} The next backup says so too, and makes nothing.")

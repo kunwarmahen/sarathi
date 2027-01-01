@@ -833,6 +833,89 @@ class TestCopiesOffThisComputer:
                    backup.made_lines(made))
         assert made.as_json()["copies"][0]["ok"] is False
 
+    def dated(self, folder, *days: int, host: str = "beast"):
+        folder.mkdir(parents=True, exist_ok=True)
+        made = [folder / f"sarathi-{host}-202612{day:02d}-023001.sarathi-backup"
+                for day in days]
+        for path in made:
+            path.write_bytes(b"sealed" * 1000)
+        return made
+
+    def test_a_disk_keeps_the_newest_of_this_computers_and_nothing_elses(self, tmp_path):
+        usb = tmp_path / "usb"
+        self.dated(usb, 1, 2, 3)
+        others = [*self.dated(usb, 1, host="beast-2"), *self.dated(usb, 1, host="laptop"),
+                  usb / "holiday.jpg", usb / "sarathi-notes.sarathi-backup"]
+        for path in others:
+            path.write_bytes(b"not this computer's")
+        [new] = self.dated(tmp_path / "here", 4)
+        said = []
+        assert backup.copy_off(new, [str(usb)], keep=2, say=said.append) == [(str(usb), None)]
+        assert sorted(p.name for p in usb.glob("sarathi-beast-2026*")) == [
+            "sarathi-beast-20261203-023001.sarathi-backup", new.name]
+        assert all(p.exists() for p in others)
+        assert any("older copies removed" in line for line in said)
+
+    def test_it_keeps_all_unless_told(self, tmp_path):
+        self.dated(tmp_path / "usb", 1, 2, 3)
+        [new] = self.dated(tmp_path / "here", 4)
+        backup.copy_off(new, [str(tmp_path / "usb")])
+        assert len(list((tmp_path / "usb").iterdir())) == 4
+
+    def test_a_disk_pulled_out_half_way_leaves_no_half_backup(self, tmp_path, monkeypatch):
+        usb = tmp_path / "usb"
+        kept = self.dated(usb, 1, 2)
+        [new] = self.dated(tmp_path / "here", 3)
+        def gone(fd):
+            raise OSError(5, "Input/output error")
+        monkeypatch.setattr(backup.os, "fsync", gone)
+        [(_, why)] = backup.copy_off(new, [str(usb)], keep=1)
+        assert "Input/output error" in why
+        assert sorted(usb.iterdir()) == kept       # nothing half made, nothing removed
+
+    def test_a_copy_that_reads_back_different_is_not_kept(self, tmp_path, monkeypatch):
+        usb = tmp_path / "usb"
+        [new] = self.dated(tmp_path / "here", 3)
+        def rots(fd):
+            [staged] = usb.glob(".sarathi-*")
+            staged.write_bytes(b"x" + staged.read_bytes()[1:])
+        monkeypatch.setattr(backup.os, "fsync", rots)
+        [(_, why)] = backup.copy_off(new, [str(usb)])
+        assert "read back different" in why and list(usb.iterdir()) == []
+
+    def test_what_an_unplugged_night_left_is_cleared(self, tmp_path):
+        usb = tmp_path / "usb"
+        usb.mkdir()
+        (usb / ".sarathi-beast-20261201-023001.sarathi-backup.partial").write_bytes(b"half")
+        [new] = self.dated(tmp_path / "here", 3)
+        backup.copy_off(new, [str(usb)])
+        assert [p.name for p in usb.iterdir()] == [new.name]
+        assert (usb / new.name).stat().st_mtime == pytest.approx(new.stat().st_mtime, abs=1)
+
+    def test_a_folder_left_where_a_disk_was_is_not_the_disk(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(backup, "DISKS", (str(tmp_path) + "/",))
+        left = tmp_path / "STICK"
+        left.mkdir()
+        [new] = self.dated(tmp_path / "here", 3)
+        [(_, why)] = backup.copy_off(new, [str(left)])
+        assert "plugged in" in why and list(left.iterdir()) == []
+        monkeypatch.setattr(Path, "is_mount", lambda self: self == left)
+        assert backup.copy_off(new, [str(left / "backups")]) == [(str(left / "backups"), None)]
+
+    def test_copy_keep_is_read_written_and_checked(self, world, capsys):
+        from sarathi.config import ConfigError, parse, render
+
+        conf = parse('[model]\nprovider = "ollama"\n[backup]\ncopy_keep = 7\n')
+        assert conf.backup.copy_keep == 7 and "copy_keep = 7" in render(conf)
+        for bad in ("-1", "true", '"7"'):
+            with pytest.raises(ConfigError, match="copy_keep"):
+                parse(f'[model]\nprovider = "ollama"\n[backup]\ncopy_keep = {bad}\n')
+        (world / "config").mkdir()
+        (world / "config/sarathi.toml").write_text('[model]\nprovider = "ollama"\n')
+        assert cli.main(["backup", "set", "--copy-to", "~/stick", "--copy-keep", "7"]) == 0
+        assert "the newest 7 kept" in capsys.readouterr().out
+        assert "copy_keep = 7" in (world / "config/sarathi.toml").read_text()
+
     def test_backup_set_adds_and_drops_a_copy_place(self, world, capsys):
         (world / "config").mkdir()
         (world / "config/sarathi.toml").write_text('[model]\nprovider = "ollama"\n')
