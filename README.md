@@ -1127,7 +1127,8 @@ $ sarathi doctor
 
 Every line comes from the program that knows: each sibling's own
 `status --json` (Setu's stopped sign-ins and the day a Google sign-in
-in Testing will end, Samay's failed runs of the
+in Testing will end, and since when a connection's server hasn't
+answered, Samay's failed runs of the
 last day, Sparsh's phones and the iPhone's signature, Yantra's model and
 how many tokens it really holds, Dvara's problems and whether it can
 read answers aloud in every voice `[dvara] voices` asks for), what `up` started,

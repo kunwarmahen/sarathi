@@ -338,6 +338,45 @@ class TestAGoogleSignInsEnd:
         assert level(got, "setu") == ["red"]
 
 
+class TestAServerThatStoppedAnswering:
+    def setu(self, since: float, last: float = 0, *, said="502", whole=True, **row):
+        """Times in days from now, as ``ends_in`` takes them."""
+        return world(setu={"connections": [{
+            "ref": "fit:me", "connector": "fit", "account": "me", "expired": None,
+            "server": {"url": "https://fit.example.com/mcp"},
+            "down": {"since": ends_in(since), "last": ends_in(last), "tries": 9,
+                     "said": said, "whole": whole}, **row}], "problems": []})
+
+    def line(self, *args, **kwargs):
+        return next(x for x in lines(self.setu(*args, **kwargs)) if x.about == "setu")
+
+    def test_it_is_red_with_where_since_when_and_what_to_do(self):
+        line = self.line(-2)
+        assert line.level == "red" and "fit.example.com isn't answering (HTTP 502)" in line.said
+        assert "at least" not in line.said and "at least" in self.line(-2, whole=False).said
+        assert "start that program again" in line.fix
+        assert "setu connect --server NEW-ADDRESS --id fit --as me" in line.fix
+
+    def test_a_restart_is_only_worth_a_look(self):
+        assert self.line(-2 / 1440).level == "amber"
+
+    def test_one_nobody_tried_for_a_day_may_be_back(self):
+        line = self.line(-5, -2)
+        assert line.level == "amber" and "may be back" in line.said
+
+    def test_nobody_there_at_all_is_a_computer_that_is_off(self):
+        line = self.line(-2, said="failed")
+        assert "nothing there" in line.said and "is on and reachable" in line.fix
+
+    def test_a_site_that_is_not_yours_has_nothing_for_you_to_start(self):
+        line = self.line(-2, server=None, base_url="https://gmail.example.com")
+        assert "gmail.example.com" in line.said and "nothing to change here" in line.fix
+
+    def test_a_stopped_sign_in_is_said_once_and_an_answering_one_is_fine(self):
+        assert level(lines(self.setu(-2, expired={"since": "x"})), "setu") == ["red"]
+        assert level(lines(self.setu(-2, down={})), "setu") == ["green"]
+
+
 class TestAButtonOnlyWhereThePageCanDoIt:
     def test_a_stopped_piece_offers_starting_again(self):
         got = lines(started=[{"name": "dvara", "alive": False, "log": []}])

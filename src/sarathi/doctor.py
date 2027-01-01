@@ -34,6 +34,11 @@ A GOOGLE SIGN-IN'S END, BEFORE IT HAPPENS. Setu says the day each
 Google sign-in will end (an app in Testing: 7 days after it was made),
 and in its last three days that's an amber line here.
 
+A SERVER THAT STOPPED ANSWERING. Setu says since when one of your
+connections has had no answer, from the requests it already logged
+(``down``): red once it has lasted ten minutes, amber before that and
+when nobody has tried for a day, since it may be back.
+
 WHAT'S NEW SINCE THE LAST MORNING. Samay's doctor road asks with
 ``news``: the answer then also says which red and amber lines weren't
 there last time (``new``) and which are gone (``gone``), and the doctor
@@ -89,6 +94,9 @@ ROOM = 1.25
 WDA_DAYS = 3.0
 #: A Google sign-in this close to its end (an app in Testing) too.
 SIGN_IN_DAYS = 3.0
+#: No answer for this long is down and not a restart; not tried for the
+#: second, it may be back.
+DOWN_SECONDS, DOWN_STALE = 600, 86400
 #: The newest backup older than this means last night's didn't happen;
 #: older than the second, the house has gone a week unsaved.
 BACKUP_AMBER_HOURS, BACKUP_RED_HOURS = 30, 7 * 24
@@ -309,12 +317,45 @@ def _setu(data: dict, config: Any) -> list[Line]:
             f"sign in again before then: setu connect {c.get('connector')} --as "
             f"{c.get('account')}; or publish the Google app, then `setu config "
             f"google-published on`", act=SETU_PAGE))
+    lines += [_down(c, now) for c in rows if c.get("down") and not c.get("expired")]
     lines += [Line("amber", "setu", str(p), "") for p in data.get("problems") or []]
     if not lines:
         lines.append(Line("green", "setu", f"{len(rows)} account"
                           f"{'s' * (len(rows) != 1)}, none marked stopped "
                           f"(Setu tries each sign-in once a day)"))
     return lines
+
+
+def _down(c: dict, now: float) -> Line:
+    """One connection whose server has stopped answering."""
+    from urllib.parse import urlparse
+
+    down = c["down"]
+    since, last = _epoch(down.get("since")) or now, _epoch(down.get("last")) or now
+    said = str(down.get("said") or "")
+    host = (urlparse(str((c.get("server") or {}).get("url") or "")).hostname
+            or urlparse(str(c.get("base_url") or "")).hostname or "its site")
+
+    def day(at: float) -> str:
+        return time.strftime("%a %d %b %H:%M", time.localtime(at))
+
+    stale = now - last > DOWN_STALE
+    words = (f"{c.get('ref')}: {host} isn't answering "
+             f"({'nothing there' if said == 'failed' else f'HTTP {said}'}), since "
+             f"{'' if down.get('whole') else 'at least '}{day(since)}; your agents can't use it")
+    if stale:
+        words = (f"{c.get('ref')}: {host} wasn't answering when last tried, {day(last)}; "
+                 "it may be back")
+    fix = (f"check that {host} is on and reachable from this computer" if said == "failed" else
+           f"a web server answers at {host} but the program behind it doesn't: start that "
+           "program again")
+    if (c.get("server") or {}).get("url"):
+        fix += (f"; if it has moved: setu connect --server NEW-ADDRESS --id "
+                f"{c.get('connector')} --as {c.get('account')}")
+    else:
+        fix = f"nothing to change here if {host} is having trouble; otherwise check your network"
+    return Line("red" if not stale and now - since >= DOWN_SECONDS else "amber",
+                "setu", words, fix)
 
 
 def _samay(data: dict, config: Any) -> list[Line]:

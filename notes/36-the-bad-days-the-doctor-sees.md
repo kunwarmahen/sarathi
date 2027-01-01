@@ -92,3 +92,25 @@ itself is amber, and a person's pause is not. Prahari's
 their own, never a person's pause.
 
 *The doctor also puts the house's day beside `[usage]` ([note 38](38-a-line-for-the-house-s-day.md)), and says when the containers' host address has moved ([note 39](39-where-the-containers-find-this-computer.md)).*
+
+## A server that stopped answering
+
+A family's food log moved to a new address. Every request to the old one
+came back 502 for days, and each agent simply had no food tools. The
+doctor said every account was fine, because a server that doesn't answer
+isn't a sign-in that stopped.
+
+Setu already logs each request it makes. Its status now carries `down`
+for a connection: three tries or more in a row that got no answer, or
+502, 503, 504 or Cloudflare's 52x, with the first one's time. The doctor
+says it in red once it has lasted ten minutes, with where the server is
+and both things it may be: the program behind it stopped, or it moved.
+
+* A plain 500 doesn't count. One tool can fail on a server that is up.
+* Under ten minutes is amber: it may be a restart.
+* Not tried for a day is amber too, because it may be back.
+* Connecting it again starts the count over.
+
+It asks the server nothing, so a server no agent has tried is not seen,
+and neither is a program Setu runs on this computer, which has no
+request log.
