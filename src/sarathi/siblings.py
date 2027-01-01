@@ -48,6 +48,7 @@ import json
 import os
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -364,10 +365,16 @@ def find_all(env: dict[str, str] | None = None,
     with, by name -- the door's folders, from sarathi.toml; None for a
     name means not asked at all (the door is off). ``asked_with``:
     environment added when asking, by name -- Yantra's model settings.
-    ``kept``: a program's path as sarathi.toml records it, by name."""
+    ``kept``: a program's path as sarathi.toml records it, by name.
+    All are asked at once: each is its own program, and one waiting on a
+    phone that is away would hold up the rest."""
     before = before or {}
     asked_with = asked_with or {}
     kept = kept or {}
-    return [find(s, env, before.get(s.name), ask=before.get(s.name, []) is not None,
-                 asked_with=asked_with.get(s.name), kept=kept.get(s.name))
-            for s in SIBLINGS]
+
+    def ask(s: Sibling) -> Found:
+        return find(s, env, before.get(s.name), ask=before.get(s.name, []) is not None,
+                    asked_with=asked_with.get(s.name), kept=kept.get(s.name))
+
+    with ThreadPoolExecutor(len(SIBLINGS)) as pool:
+        return list(pool.map(ask, SIBLINGS))
