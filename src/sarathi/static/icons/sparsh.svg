@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0f6e66"/>
-  <rect x="20" y="10" width="24" height="44" rx="5" fill="none" stroke="#ffffff" stroke-width="3.5"/>
-  <circle cx="32" cy="30" r="6" fill="#ffffff"/>
-  <circle cx="32" cy="30" r="11" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2.5"/>
+  <!-- Sparsh: a phone, and where it was touched, hung from the line Hindi letters hang from -->
+  <rect width="64" height="64" rx="14" fill="#C9412C"/>
+  <path d="M0 12H64V20H0Z" fill="#fff"/><path d="M18 18H46V51A5 5 0 0 1 41 56H23A5 5 0 0 1 18 51Z" fill="#fff"/><circle cx="32" cy="38" r="6.5" fill="#C9412C"/>
 </svg>

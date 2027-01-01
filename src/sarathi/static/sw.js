@@ -16,7 +16,7 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 const AWAY = `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Sarathi</title>
 <style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:26rem;
-margin:20vh auto;padding:0 1.25rem}a{color:#9a5800}@media(prefers-color-scheme:dark){a{color:#f0a845}}</style>
+margin:20vh auto;padding:0 1.25rem}a{color:#a3500a}@media(prefers-color-scheme:dark){a{color:#ffb877}}</style>
 <h1>Can't reach the house</h1><p>Sarathi runs on a computer at home. Either this device isn't
 on a network that reaches it, or that computer is off.</p><p><a href="/">Try again</a></p></html>`;
 

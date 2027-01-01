@@ -768,6 +768,22 @@ def test_the_page_can_be_installed_and_every_icon_it_names_is_there(served):
     assert GOOD not in json.dumps(manifest)
 
 
+def test_the_page_brings_its_own_fonts_and_picture(served):
+    # Nothing is fetched from anywhere else, so each file the page names
+    # has to be served here, and the policy has to let it in.
+    import re
+    css, page = get(served, "/page.css", token="").text, get(served, "/", token="").text
+    named = re.findall(r'url\("([^"]+)"\)', css)
+    assert len(named) >= 4 and not [n for n in named if "//" in n]
+    for name in named:
+        with urllib.request.urlopen(served.url.rstrip("/") + "/" + name, timeout=5) as res:
+            assert res.headers["Content-Type"] == "font/woff2"
+            assert res.read(4) == b"wOF2"
+    assert "font-src 'self'" in get(served, "/").headers["content-security-policy"]
+    assert 'src="chariot.svg"' in page
+    assert get(served, "/chariot.svg", token="").text.startswith("<svg")
+
+
 def test_the_worker_parses_and_keeps_nothing():
     # A stored page would show yesterday's chat, and somebody else's.
     import shutil

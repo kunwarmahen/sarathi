@@ -2,14 +2,14 @@
 // Settings → Vaani: who each puck answers, which people it tells apart,
 // and the agent each of them asks there -- vaani.toml, changed by Vaani itself (POST /api/vaani, which
 // runs `vaani puck`). What the pucks did, and learning voices, are on
-// Vaani's own page (its card under Your pages). Uses page.js's h(), api()
+// Vaani's own page (Voice, under House). Uses page.js's h(), api()
 // and settings.js's small pieces.
 
 function drawVaaniTab() {
   const out = h("div.vaani", {}, h("p.meta", {}, "Asking Vaani…"));
   const intro = h("p.meta", {}, "Who each puck answers, and which people it tells apart. " +
     "What a puck was asked, step by step, and learning someone's voice are on Vaani's " +
-    "own page: its card is under Your pages.");
+    "own page: Voice, under House.");
   fillVaani(out);
   return [intro, out];
 }

@@ -8,9 +8,9 @@
 // nothing else: the server holds that line, this script only draws it.
 // The page is a chat app: your conversations listed at the left (every
 // road's: this page, Telegram, a puck), the one you're in beside them.
-// Notices, Your pages and Settings are views of the same pane, each at
+// Notices, House and Settings are views of the same pane, each at
 // its own address (#notices, #pages, #settings) so a reload stays put;
-// Your pages and Settings open from your name at the foot of the list.
+// The menu beside them (along the bottom on a phone) opens each.
 "use strict";
 
 const KEY = "sarathi.home.token";
@@ -63,21 +63,47 @@ function h(spec, attrs, ...kids) {
   return el;
 }
 
+// What each program is for, in a word: the menu and the House say this
+// first, and the program's own name under it.
+const JOBS = { yantra: "Workbench", samay: "Schedules", prahari: "Watches", vidhi: "Routines",
+               vaani: "Voice", setu: "Accounts", sparsh: "Phones", dvara: "Household",
+               smritikosh: "Memory" };
+
+const jobOf = (p) => JOBS[p.name] || p.title;
+
+function program(icon, title, name, ...kids) {
+  return h("article.program", {},
+    icon ? h("img.logo", { src: icon, alt: "", width: 56, height: 56 }) : null,
+    h("div.program-words", {}, h("h3", {}, title), name ? h("div.meta", {}, name) : null, ...kids));
+}
+
 function card(p) {
-  return h("article.card", {},
-    h("div.card-head", {},
-      h("h3", {}, p.icon ? h("img.logo", { src: p.icon, alt: "", width: 20, height: 20 }) : null,
-        p.title),
-      h("span.badge." + (p.up ? "up" : "down"), {}, p.up ? "running" : "not running")),
-    h("div.who", {}, p.purpose),
-    p.said ? h("div.said", {}, p.said) : null,
-    p.up
-      ? [h("a.open", { href: p.open, target: "_blank", rel: "noopener noreferrer" },
-           `Open ${p.title}`),
-         p.keyed ? null : h("div.warn", {}, "Its key wasn't found here: open it from " +
-                            "the address its program printed.")]
-      : [h("div.meta", {}, "Start it with:"), h("div.cmd", {}, p.start)],
-    h("span.ref", {}, p.url));
+  const title = p.up
+    ? h("a.program-open", { href: p.open, target: "_blank", rel: "noopener noreferrer", title: p.url },
+        jobOf(p))
+    : jobOf(p);
+  return program(p.icon, title, p.title,
+    p.up ? h("p", {}, p.said || p.purpose) : h("p.down", {}, "Not running. Start it with:"),
+    p.up ? null : h("div.cmd", {}, p.start),
+    p.up && !p.keyed ? h("p.warn", {}, "Its key wasn't found here: open it from " +
+                                       "the address its program printed.") : null);
+}
+
+// The programs in the menu beside every view.
+function drawRail(body) {
+  const item = (name, icon, label, url, up) => h("a" + (up ? "" : ".off"), {
+    href: up ? url : "#pages", ...(up ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+    title: up ? `${label} (${name})` : `${label} (${name}) isn't running` },
+    h("img", { src: icon, alt: "", width: 30, height: 30 }), label);
+  const items = body.pieces.filter((p) => p.icon)
+    .map((p) => item(p.title, p.icon, jobOf(p), p.open, p.up));
+  const dash = body.memory && body.memory.dashboard;
+  if (dash) items.push(item("Smritikosh", "/icons/smritikosh.svg", JOBS.smritikosh, dash.url, dash.up));
+  const box = document.getElementById("rail-programs");
+  const now = items.map((a) => a.outerHTML).join("");
+  if (box.dataset.now === now) return;      // drawn again only when it changed
+  box.dataset.now = now;
+  box.replaceChildren(...items);
 }
 
 // Where your memories are kept: Yantra's own file, or Smritikosh. Its one
@@ -86,8 +112,7 @@ const memory = { busy: false, said: "" };
 
 function memoryCard(m) {
   const kosh = m.via === "smritikosh";
-  const badge = kosh ? (m.up ? ["up", "Smritikosh"] : ["down", "Smritikosh, not answering"])
-                     : ["up", "built-in file"];
+  const badge = [kosh && !m.up ? "down" : "up"];
   const count = h("div.meta", {}, "The list itself is on Yantra's page, under the bookmark.");
   let action;
   if (kosh || m.set_up) {
@@ -105,18 +130,13 @@ function memoryCard(m) {
          "Open Smritikosh's dashboard"),
        h("div.meta", {}, "Sign in with your Smritikosh username and password.")]
     : h("div.meta", {}, `Smritikosh's dashboard isn't running: ${dash.start.replace(/`/g, "")}.`);
-  return h("article.card", {},
-    h("div.card-head", {},
-      h("h3", {}, kosh ? h("img.logo", { src: "/icons/smritikosh.svg", alt: "", width: 20,
-                                         height: 20 }) : null, "Memory"),
-      h("span.badge." + badge[0], {}, badge[1])),
-    h("div.who", {}, "What your agents remember about you, and where it is kept."),
-    m.said ? h("div.said", {}, m.said) : null,
+  return program("/icons/smritikosh.svg", JOBS.smritikosh,
+    kosh ? "Smritikosh" : "Yantra's built-in file",
+    h("p" + (badge[0] === "down" ? ".down" : ""), {}, badge[0] === "down" ? "Not answering"
+      : kosh && m.said ? m.said : "What your agents remember about you"),
     count, action,
     memory.said ? h("div.meta", { role: "status" }, memory.said) : null,
-    portal,
-    m.server ? h("span.ref", {}, m.server) : null,
-    dash ? h("span.ref", {}, dash.url) : null);
+    portal);
 }
 
 // Your kept tests: conversations kept as tests (Yantra's note 141),
@@ -156,11 +176,10 @@ function testsCard(t, yantra) {
   } else {
     action = h("div.meta", {}, "Turn Samay on in Settings to run them every night.");
   }
-  return h("article.card", {},
-    h("div.card-head", {}, h("h3", {}, "Kept tests"),
-      h("span.badge." + badge[0], {}, badge[1])),
-    h("div.who", {}, "Conversations that went well, asked again with the tools answering "
-      + "from what they said then — so a new model or prompt can't quietly break them."),
+  return program(null, "Kept tests", null,
+    h("p" + (badge[0] === "down" && night ? ".down" : ""), {}, badge[1]),
+    h("div.meta", {}, "Good conversations, asked again so a new model or prompt can't quietly "
+      + "break them."),
     ...lines,
     t.suites ? null : h("div.meta", {}, "Keep one from History on Yantra's page, or send "
       + "/keep test in a chat."),
@@ -205,33 +224,39 @@ function show(id, on) { document.getElementById(id).hidden = !on; }
 // Each section keeps its own `hidden` (whether there is anything to show);
 // which view is on is body[data-view], read by the stylesheet. Someone in
 // the house has the chat and their notices; the owner with Dvara off has
-// no chat, so their page opens on Your pages instead.
+// no chat, so their page opens on House instead.
 
 function wantedView() {
   const asked = location.hash.slice(1);
   return VIEWS.includes(asked) ? asked : "chat";
 }
 
-const TITLES = { notices: "Notices", pages: "Your pages", settings: "Settings" };
+const TITLES = { notices: "Notices", pages: "House", settings: "Settings" };
 
 function drawView() {
   if (!me) {
     document.body.dataset.view = "signin";
+    show("rail", false);
     show("side", false);
     show("bar", false);
     return;
   }
-  show("side", true);
+  show("rail", true);
+  show("side", chat.on);
   show("bar", true);
   let view = wantedView();
   if (!me.owner && (view === "pages" || view === "settings")) view = "chat";
   if (view === "chat" && !chat.on && me.owner) view = "pages";
   const was = document.body.dataset.view;
   document.body.dataset.view = view;
-  const bell = document.getElementById("bell");
-  if (view === "notices") bell.setAttribute("aria-current", "page");
-  else bell.removeAttribute("aria-current");
-  bell.hidden = !chat.on;
+  for (const [id, its, on] of [["rail-chat", "chat", chat.on || !me.owner],
+    ["bell", "notices", chat.on], ["rail-pages", "pages", me.owner],
+    ["rail-settings", "settings", me.owner]]) {
+    const el = document.getElementById(id);
+    el.hidden = !on;
+    if (view === its) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  }
   document.getElementById("bar-title").textContent =
     view === "chat" ? chatTitle() : TITLES[view];
   if (view === "notices" && was !== "notices") drawNotices(true);
@@ -285,15 +310,10 @@ function menuItem(label, hint, onClick, cls = "") {
 function go(view) { location.hash = view; sideDone(); }
 
 function drawAccount() {
-  document.getElementById("account-name").textContent = me.owner ? `${me.name} (runs this house)` : me.name;
+  document.getElementById("account-name").textContent = me.name;
   document.getElementById("account-avatar").textContent = (me.name || "?").slice(0, 1).toUpperCase();
-  const items = [];
-  if (me.owner) {
-    items.push(menuItem("Your pages", "Each program's own page, already signed in", () => go("pages")));
-    items.push(menuItem("Settings", "Every settings file, and the people in the house", () => go("settings")));
-  }
+  const items = [h("div.said", {}, me.owner ? `${me.name}, who runs this house` : me.name)];
   if (chat.on) {
-    items.push(menuItem("Notices", "What was sent to you, and on your phone", () => go("notices")));
     items.push(menuItem("Turned down", "What you said no to remembering", openDeclined));
   }
   if (me.owner && account.setu) {
@@ -390,7 +410,8 @@ async function refresh() {
   // your own accounts: Setu's page for your own folder, already signed in
   const setu = body.pieces.find((p) => p.name === "setu" && p.up);
   account.setu = setu ? setu.open : null;
-  document.getElementById("facts").textContent = `${up} of ${body.pieces.length} running`;
+  document.getElementById("facts").textContent = `${up} of ${body.pieces.length} running.`;
+  drawRail(body);
   const cards = body.pieces.map(card);
   if (body.memory) cards.push(memoryCard(body.memory));
   if (body.tests) cards.push(testsCard(body.tests, body.pieces.find((p) => p.name === "yantra")));
@@ -1546,11 +1567,26 @@ async function markRead(upto) {
 }
 
 function drawBell() {
+  drawWaiting();
   const n = unread() + chat.waiting;
   const count = document.getElementById("bell-count");
   count.hidden = !n;
   count.textContent = n > 99 ? "99+" : String(n);
   document.title = n ? `(${n}) Sarathi` : "Sarathi";
+}
+
+// The questions waiting for your yes, said on Notices and on the House.
+function drawWaiting() {
+  const n = chat.waiting;
+  for (const id of ["notices-waiting", "house-waiting"]) {
+    const box = document.getElementById(id);
+    if (box.dataset.n === String(n)) continue;
+    box.dataset.n = String(n);
+    const toChat = h("button.yes", { type: "button" }, "Go to the chat");
+    toChat.addEventListener("click", () => go("chat"));
+    box.replaceChildren(...(n ? [h("div.ask.across", {},
+      h("div.q", {}, `${n} question${n === 1 ? "" : "s"} waiting for your yes`), toChat)] : []));
+  }
 }
 
 function drawNotices(opening) {
@@ -1568,12 +1604,6 @@ function drawNotices(opening) {
     })));
   document.getElementById("notices-rows").replaceChildren(...(rows.length ? rows
     : [h("p.empty", {}, "Nothing yet. What a schedule or a watch sends you shows here.")]));
-  const waiting = chat.waiting;
-  const toChat = h("button.yes", { type: "button" }, "Go to the chat");
-  toChat.addEventListener("click", () => go("chat"));
-  document.getElementById("notices-waiting").replaceChildren(...(waiting
-    ? [h("div.ask", {}, h("div.q", {}, `${waiting} question${waiting === 1 ? "" : "s"} waiting for your yes`),
-         h("div.buttons", {}, toChat))] : []));
   // opened, they're read; the marks stay until you next come back
   if (opening && notices.rows.length) {
     markRead(notices.rows[0].id);
@@ -1720,22 +1750,15 @@ function snippetView(snip, inTools) {
   return out;
 }
 
-// Where it went on, as a mark: 💬 this page, ✈ Telegram, 🔊 a puck. A
-// puck's conversation kept before its puck was named says only "vaani".
-function roadMark(road) {
-  if (road === "the page") return "💬";
-  if (road === "Telegram") return "✈";
-  if (road === "vaani" || / puck$/.test(road)) return "🔊";
-  return "•";
-}
-
+// Where it went on, in words: This page, Telegram, Kitchen puck. Several
+// when it went on several.
 function roadName(road) {
-  return road === "vaani" ? "puck" : road.replace(/^the /, "");
+  const said = road === "vaani" ? "puck" : road.replace(/^the page$/, "this page").replace(/^the /, "");
+  return said.slice(0, 1).toUpperCase() + said.slice(1);
 }
 
 function roadsSaid(r) {
-  const roads = r.roads && r.roads.length ? r.roads : [r.road];
-  return roads.map((x) => `${roadMark(x)} ${roadName(x)}`).join(" · ");
+  return (r.roads && r.roads.length ? r.roads : [r.road]).map(roadName).join(", ");
 }
 
 function groupOf(r) {
@@ -1810,7 +1833,7 @@ function drawConvsMark() {
 function convRow(r) {
   const open = h("button.conv-open", { type: "button", title: r.title },
     h("span.conv-title", {}, r.title || "(no words)"),
-    h("span.conv-meta", {}, roadsSaid(r) + (chat.agents.length > 1 ? ` · ${r.agent}` : "")));
+    h("span.conv-meta", {}, roadsSaid(r) + (chat.agents.length > 1 ? `, ${r.agent}` : "")));
   open.addEventListener("click", () => openPast(r));
   const more = h("button.conv-more", { type: "button", "aria-haspopup": "menu",
     "aria-expanded": "false", "aria-label": `More for “${r.title}”` }, "⋯");
@@ -2177,7 +2200,7 @@ function startChat() {
     drawPlus();          // the agent picked now, and the words Dvara sent for it
     toggleMenu(plus, document.getElementById("plus-menu"));
   });
-  if (phone.matches) text.placeholder = "Message your agent";
+  if (phone.matches) text.placeholder = "Ask for anything";
   fitText();
   drawPlus();
   drawSuggest();

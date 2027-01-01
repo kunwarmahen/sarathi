@@ -50,7 +50,7 @@ Telegram, is Step 6, when you want it. Sparsh, which lets the helper
 work an Android phone plugged into this computer, is optional: install
 it (its SETUP.md) and Sarathi finds it, and Yantra's page gets a phone
 panel. `sarathi phone` turns it on for Dvara too, and gives your phones
-a page of their own (Sparsh's, on the home page's **Sparsh** card), and on the
+a page of their own (Sparsh's, on the home page, **House → Phones**), and on the
 containers' road it reaches the phone over Wi-Fi. Smritikosh, a memory
 that finds things by meaning, is optional too: Step 7, when the helper
 starts forgetting things you told it. And Prahari, which tells you when
@@ -406,20 +406,22 @@ behind Dvara, filling the window, with no Telegram needed. It looks like
 the chat apps you know:
 
 - **At the left, your conversations.** Every one you've had, newest
-  first, under *Pinned*, *Today*, *Yesterday* and so on. A small mark
-  says where each happened: 💬 this page, ✈ Telegram, 🔊 a puck.
+  first, under *Pinned*, *Today*, *Yesterday* and so on. The line under
+  each says where it happened: This page, Telegram, Kitchen puck.
 - **In the middle, the one you're in.** Your words on the right, the
   agent's answers on the left, the box to write in at the bottom.
 - **New chat** at the top of the list starts a fresh conversation. The
   old one stays in the list, and if it was still answering, it goes on
   answering there (*working…*).
-- **The bell 🔔** at the top right holds what was sent to you without
+- **Notices**, the bell in the menu, holds what was sent to you without
   your asking: a schedule's answer (including schedules you make on
   Yantra's page), a watch going off, a sign-in that stopped working. Its
   number is what you haven't read yet, plus any question waiting for
   your yes. Read on one device, it's read on all of them.
-- **Your name** at the bottom of the list opens a menu: **Your pages**
-  (the cards), **Settings**, **Notices**, **Turned down**, **My
+- **The menu** at the far left (along the bottom on a phone) opens the
+  rest: **Notices**, **House** (every program, and how it's doing), each
+  program by what it does (**Schedules** is Samay, **Accounts** is Setu),
+  and **Settings**. **Your name** at its end has **Turned down** and **My
   accounts**. Escape brings you back to the chat, and a reload stays
   where you were.
 
@@ -442,7 +444,7 @@ reason.
 
 **Asked too often?** Three places to look
 ([notes/34](notes/34-never-asked-means-it.md)). Open **Settings** from
-the menu under your name, at the bottom of the list on the left.
+the menu at the left.
 
 1. **The Sarathi tab → the Dvara card → Let "Never asked" work.** It's
    a tick box under *Notices on phones*. Until it's ticked, Dvara asks
@@ -486,7 +488,7 @@ one with the arrows and Enter. After a job of four steps or more, an
 agent whose package has skills may offer to keep how it was done. Press
 **Keep** and next time it's one step, for you only. For a shorter job,
 press **Learn this** after it to ask for the same offer. An offer after a
-job on Telegram or at the puck comes under the 🔔 instead (and to your
+job on Telegram or at the puck comes under **Notices** instead (and to your
 phone's ntfy app, if you set it up), with **Keep** and **Not now** there
 too.
 
@@ -715,7 +717,7 @@ voice** in Settings → People.
 
 **Changing a setting later.** Everything you chose here, and everything
 in the steps below, can be changed on the home page, under **Settings**
-(your name at the bottom of the list of conversations → **Settings**):
+(**Settings**, in the menu):
 
 * **People**: who may use your agents, which ones, their daily
   allowance, their accounts, their Telegram id.
@@ -742,7 +744,7 @@ ticked stays ticked while it's hidden. Under each agent, *Skills its
   agent orders. A rule with an **Until** day stops answering after that
   day, and you're asked again. To see every standing yes in the house
   together (rules, each person's rung, what each schedule and watch may
-  use, and how often each was used), open Dvara's page from *Your pages*
+  use, and how often each was used), open Dvara's page from *House*
   and scroll to *Who may do what unasked*, or type `dvara grants`.
 * **Accounts**: Setu's settings, and the rules of each site you added.
 * **Sarathi**: the model (and *When it doesn't answer*, a model standing
@@ -1200,7 +1202,7 @@ works once, on that phone, for ten minutes, the same as `/accounts page`
 in a Telegram chat.
 
 **Notices on this computer, with the page closed.** Open the home page on
-the computer Sarathi runs on (`http://127.0.0.1:8760`), press the 🔔, open
+the computer Sarathi runs on (`http://127.0.0.1:8760`), press **Notices**, open
 **Notices on this device** and press **Turn on on this device**. Say yes
 to the browser. *Notices will arrive here.* shows within a few seconds,
 and from then on a schedule's answer does too, whether or not the page is
@@ -1298,7 +1300,7 @@ already kept, rather than saying nothing.
 
 **Keep it from the notice.** When the agent noticed something about you
 (a look back after the chat went quiet, or after New chat), it comes
-under the 🔔 as a numbered list. On the home page you don't need to
+under **Notices** as a numbered list. On the home page you don't need to
 type `/remember 1`: each fact has **Keep** and **No** beside it, and
 **Keep all** / **None of these** when there are several. The agent's
 answer (*Kept: …*) appears under the notice. On Telegram the notice
@@ -1388,7 +1390,7 @@ a USB cable, so they reach the phone over your Wi-Fi.
    Press refuse. Nothing is dialled. For a tap only a picture can show,
    like a pin on a map, see Dvara's tutorial §18.
 
-   Now see what happened on the phone. On the home page, **Your pages →
+   Now see what happened on the phone. On the home page, **House →
    Sparsh → Open** opens Sparsh's page. Each phone has a card that
    says whether it answers (and if not, what to do). Under it is every
    step done on it, newest first, with who asked: the Settings look
@@ -1648,7 +1650,7 @@ seat, though the two share no word.
 dashboard, and `sarathi up` starts it: open **http://localhost:3000/dashboard/memories**
 (the bare `localhost:3000` can open blank),
 or **Open Smritikosh's dashboard** on the home page's Memory card
-(your name at the bottom of the list → **Your pages**). Sign
+(**House**, in the menu). Sign
 in with your Smritikosh username and password. That's not a key: if you
 set Smritikosh up by hand, it's the password you chose then; if Sarathi
 made your account, the password is in
@@ -2117,7 +2119,7 @@ logging in to WhatsApp:
 
 1. Ask the helper *"when Mum messages me on WhatsApp, tell me"*. It
    makes a watch that *listens*, and says where to send.
-2. On Prahari's page (on the home page under **Your pages**), **The
+2. On Prahari's page (on the home page under **House**), **The
    inlet** shows the address and a key. **Copy the address with its key.**
 3. In MacroDroid: trigger *Notification received* (application:
    WhatsApp); action *HTTP request*, method POST, to the address you
@@ -2141,7 +2143,7 @@ sarathi.toml, `people = ["you", "asha"]` (or on **Settings → Sarathi**).
 To hear sooner, let Prahari keep your mail folder open. Two steps, once:
 
 1. **Add the mail account in Setu.** On the home page, open **Setu**
-   under *Your pages*, find the **Mail (IMAP)** card, and fill in your
+   under *House*, find the **Mail (IMAP)** card, and fill in your
    address and an *app password* (for a Yahoo, Gmail, iCloud, Outlook,
    AOL, Fastmail or Zoho address leave the mail server empty: it's found
    from the address; for any other, type it, like `imap.example.com`).
@@ -2197,7 +2199,7 @@ conversations as **tests**, and let them be asked again every night.
 from. If the kept answer had a mistake, every night will "fail" for
 being right.
 
-**Run them every night.** On the home page, open **Your pages**. On the
+**Run them every night.** On the home page, open **House**. On the
 **Kept tests** card, press **Run them every night**. Samay now replays
 them at 3 in the morning with your model. Nothing real happens: no
 email is sent and nothing is bought, because every tool answers from
@@ -2493,7 +2495,7 @@ house. The program that does it is **Vaani**; it answers through Dvara
    * **A long job** (more than a minute): the puck says it's still
      working and goes quiet, then says the answer when it's ready.
      Every question your helper gets is in the home page's list of
-     conversations (🔊) from the moment you ask it.
+     conversations from the moment you ask it.
    * **The wake word** is chosen per puck in **Settings → Vaani**:
      *Okay Nabu*, *Hey Jarvis* or *Hey Mycroft*. (Hey Jarvis switched on
      but never woke our puck; if one doesn't work, go back.)
@@ -2505,13 +2507,13 @@ house. The program that does it is **Vaani**; it answers through Dvara
      room it guesses wrong often: English heard as Urdu or Telugu, and
      the answer comes back in that language. If Vaani's page shows that,
      pick the language you speak instead.
-7. **Watch it work: the Vaani card.** Under **Your pages** there's a
+7. **Watch it work: the Vaani card.** Under **House** there's a
    Vaani card. Its line says how things stand, e.g. *kitchen listening ·
    last question 2 min ago, played*. Open it for Vaani's own page. It
    opens on **Conversations**: what was asked at each puck and what was
    said back, like a chat, one conversation per puck per person. (To
    carry one on in writing, it's in that person's list on this home
-   page, marked 🔊.) Its **Setup** tab has:
+   page, marked with the puck's name.) Its **Setup** tab has:
    * **Each puck**: green while it's listening, red with the reason.
    * **A question still being worked on**, on top: *7 min so far ·
      agent still working…* or *waiting for your yes*.
@@ -2556,7 +2558,7 @@ the same time, have the model write one short brief, send it to me.* Or: *look u
 a price; if it's under my line, ask me before you make a plan.* Vidhi
 keeps them.
 
-1. **Open Vidhi.** On the home page, the **Vidhi** card. (Not there? You
+1. **Open Vidhi.** On the home page, **Routines** in the menu. (Not there? You
    need the latest image: `sarathi image`, then `sarathi down && sarathi
    up`.) With `[house]` (Step 6), `sarathi up` prints a firewall line
    that now names port 8786; run it once, so Vidhi's page opens from your

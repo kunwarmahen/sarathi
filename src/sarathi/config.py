@@ -894,7 +894,7 @@ port = {config.routine_port}
 # Dvara. Its pucks, their keys and who each answers as are in
 # ~/.config/vaani/vaani.toml (`vaani init`, `vaani key`). port: where a
 # puck fetches the spoken answer; open it to your network. page_port:
-# Vaani's own page (its card is under Your pages).
+# Vaani's own page (its card is under House).
 [vaani]
 on = {"true" if config.voice_on else "false"}
 port = {config.voice_port}

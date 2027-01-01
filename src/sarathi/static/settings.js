@@ -6,10 +6,15 @@
 
 const sets = { data: null, tab: "people", editing: null, checked: null };
 
-const TABS = [["people", "People"], ["household", "Household"], ["agents", "Agents"],
-              ["rules", "Rules"],
-              ["accounts", "Accounts"], ["sarathi", "Sarathi"], ["keys", "Keys"],
-              ["vaani", "Vaani"], ["check", "Check"]];
+const TABS = [["people", "People", "Who can talk to your agents"],
+              ["household", "Household", "What every agent knows about home"],
+              ["agents", "Agents", "Tools, models and memory"],
+              ["rules", "Rules", "What may happen without asking"],
+              ["accounts", "Accounts", "What sign-ins may do"],
+              ["sarathi", "Sarathi", "Models, addresses and programs"],
+              ["keys", "Keys", "Passwords and tokens"],
+              ["vaani", "Voice", "Each puck, and who it answers"],
+              ["check", "Check", "What's wrong, backups, versions"]];
 
 const RUNGS = { "": "Not set: asked before anything changes", read_only: "Read only: never asked",
                 ask: "Asked before anything changes", yolo: "Never asked: anything" };
@@ -37,9 +42,12 @@ function drawTabs() {
   // Vaani's tab only where Vaani is on
   const tabs = TABS.filter(([id]) => id !== "vaani" || sets.data.sarathi.vaani?.on);
   if (!tabs.some(([id]) => id === sets.tab)) sets.tab = "people";
-  bar.replaceChildren(...tabs.map(([id, label]) => {
+  document.body.dataset.tab = sets.tab;
+  document.getElementById("settings-title").textContent = tabs.find(([id]) => id === sets.tab)[1];
+  bar.replaceChildren(...tabs.map(([id, label, hint]) => {
     const b = h("button.tab", { type: "button", role: "tab",
-                                "aria-selected": sets.tab === id ? "true" : "false" }, label);
+                                "aria-selected": sets.tab === id ? "true" : "false" },
+                h("span", {}, label), h("span.hint", {}, hint));
     b.addEventListener("click", () => { sets.tab = id; sets.editing = null; said(""); drawTabs(); });
     return b;
   }));
@@ -665,7 +673,7 @@ const SETU_WORDS = {
 function drawAccountsTab() {
   const s = sets.data.setu;
   if (!s.found) return [h("p.meta", {}, "Setu wasn't found on this computer.")];
-  const out = [h("p.meta", {}, "Your accounts themselves are on Setu's own page (Your pages, " +
+  const out = [h("p.meta", {}, "Your accounts themselves are on Setu's own page (House, " +
                  "above). These are Setu's settings.")];
   for (const [name, [label, hint]] of Object.entries(SETU_WORDS)) {
     const value = s.settings[name];

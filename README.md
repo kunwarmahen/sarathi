@@ -307,7 +307,7 @@ README has a full example (*Both sides of a number*).
 What `up` wires for you:
 
 * **Yantra's page** gets `--prahari`, so the agent there can offer
-  watches, and Prahari's own page is on the home page under **Your pages**.
+  watches, and Prahari's own page is on the home page under **House**.
 * **Prahari** gets the door's address, token and owner (`PRAHARI_DVARA_URL`,
   `PRAHARI_DVARA_TOKEN`, `PRAHARI_DVARA_ACTOR`), the same three Samay
   gets, so what a watch sees reaches you.
@@ -347,7 +347,7 @@ keys and who each answers as are Vaani's own (`vaani init`, `vaani key`,
 [vaani]
 on = true
 port = 8799        # where the puck fetches the spoken answer
-page_port = 8797   # Vaani's own page (its card under Your pages)
+page_port = 8797   # Vaani's own page (its card under House)
 ```
 
 and `sarathi up` (on the containers' road, `sarathi image` first). It is
@@ -377,7 +377,7 @@ What `up` wires for you:
 Settings → Sarathi has it under *The rest* (on/off) and *Ports*
 (`port`, the answers'; `page_port`, 8797, its page's).
 
-* **Vaani's own page** has a card under Your pages: the pucks'
+* **Vaani's own page** has a card under House: the pucks'
   conversations read as a chat (Vaani's
   [notes/03](https://github.com/kunwarmahen/vaani/blob/main/notes/03-the-conversations-on-the-page.md)),
   and under **Setup** each puck listening or why not, the last questions step by step (woken, heard, whose, the
@@ -403,7 +403,7 @@ the asker's voice once the puck knows it, and buying, sending, or
 acting on what a web page said needs their spoken PIN (Dvara's waiting
 questions say which, as `always_ask`). A long job is finished by the
 puck saying the answer when it's ready, and every question to an agent is in the
-home page's list of conversations, marked 🔊, as soon as it's asked.
+home page's list of conversations, marked with the puck's name, as soon as it's asked.
 
 ### Every page on your home network: `[house]`
 
@@ -792,7 +792,7 @@ server included, reaches a Telegram agent through *Accounts it needs*
 (**Settings → Agents → Change**): `"*:read"` already gives it every
 account's reading tools, and a line like `docs:write` adds that server's
 writing ones. Which tools count as reading is Setu's to say, and yours
-to change: on Setu's page (Your pages → Setu), the server's card has
+to change: on Setu's page (House → Setu), the server's card has
 **Its tools: which only read**: open it, set a tool's drop-down to
 *only reads — runs unasked*, press **Save** and say OK; or `setu site
 tools docs NAME=read` in a terminal.
@@ -1385,15 +1385,18 @@ on your other devices:
 ```
 
 One page for all of it. With Dvara on, it opens on the chat (below),
-which fills the window beside the list of your conversations. Your name
-at the foot of the list opens the rest: **Your pages**, **Settings**,
-**Notices**. Each view has its own address (`#pages`, `#settings`,
+which fills the window beside the list of your conversations. The menu
+beside every view, along the bottom on a phone, opens the rest:
+**Notices**, **House**, each program by what it does (Schedules,
+Watches, Accounts…), and **Settings**. Each view has its own address (`#pages`, `#settings`,
 `#notices`), so a reload stays put, and Escape goes back to the chat
 ([notes/22](notes/22-the-chat-is-the-page.md),
-[notes/33](notes/33-a-list-beside-the-chat.md)). With Dvara off there is
-no chat, and the page opens on Your pages.
+[notes/33](notes/33-a-list-beside-the-chat.md),
+[notes/45](notes/45-everything-hangs-from-a-line.md)). With Dvara off there is
+no chat, and the page opens on House.
 
-**Your pages** links to each program's own page: Yantra's, Samay's,
+**House** links to each program's own page, named by its job with the
+program's own name under it (**Schedules**, *Samay*): Yantra's, Samay's,
 Prahari's (when it's here), Setu's (`setu serve`), with Dvara on,
 Dvara's (`dvara page`), and with `[phone] on`, Sparsh's (`sparsh serve`).
 Each card carries that program's own icon, the same one its browser tab
@@ -1477,7 +1480,7 @@ stays in the home page's process, never in the browser.
 ([notes/12](notes/12-a-chat-on-the-home-page.md))
 
 **The list at the left** is every conversation you've had, with every
-agent, on every road: 💬 this page, ✈ Telegram, 🔊 a puck. It's grouped
+agent, on every road, each saying where it went on: This page, Telegram, Kitchen puck. It's grouped
 Pinned / Today / Yesterday / Previous 7 days / Older and searched by what
 was said, and it keeps up by itself (every 20 seconds while in sight),
 so a conversation on Telegram or at the puck shows without a reload.
@@ -1490,12 +1493,13 @@ open there too, and both carry it on; one you're reading grows as it
 goes on there. Each row's ⋯ renames it, pins it, saves it as a PDF,
 downloads or sends it, or deletes it for good. **New chat** at the top
 starts over with a greeting; the button by the list hides it (kept in
-this browser), and on a phone ☰ slides it over the chat. The 🔔 at the
-top right holds what was sent to you unasked (a schedule's answer, a
+this browser), and on a phone ☰ slides it over the chat. **Notices**, in the
+menu, holds what was sent to you unasked (a schedule's answer, a
 watch, a sign-in that stopped), with a count of what's unread (the same on every device: Dvara
 keeps how far you've read) plus the questions waiting for your yes; a skill offered there has **Keep** and
-**Not now**, and a routine's question its **Yes** and **No**, its choices, or a box for a few words. Your pages, Settings, Notices and Turned
-down open from your name at the foot of the list
+**Not now**, and a routine's question its **Yes** and **No**, its choices, or a box for a few words. House, Settings and Notices are in the
+menu beside every view (along the bottom on a phone), and Turned down opens from
+your name there
 ([notes/33](notes/33-a-list-beside-the-chat.md); Dvara's
 [notes/50](https://github.com/kunwarmahen/dvara/blob/main/notes/50-every-conversation-kept.md),
 [notes/71](https://github.com/kunwarmahen/dvara/blob/main/notes/71-one-conversation-two-chats.md)).
@@ -1568,7 +1572,7 @@ accounts**, which opens their own Setu page by the same one-time link
 links and sessions only as hashes, in `~/.local/share/sarathi/people.json`.
 ([notes/14](notes/14-everyone-in-the-house.md))
 
-**Every setting, on the page.** **Settings** (from your name at the foot of the list) changes
+**Every setting, on the page.** **Settings** (in the menu) changes
 every file you'd otherwise edit by hand, in tabs: **People** (Dvara's
 actors file: who, which agents, accounts, allowance, Telegram ids, and
 anyone who messaged the bot unlisted; *Who they are* (a child or a
@@ -1716,11 +1720,12 @@ src/sarathi/
                 or as the person signed in  (notes/14); My accounts and
                 Notices on this device, for each person  (notes/15);
                 Settings, routes owner-only  (notes/16); the chat as
-                the page, Your pages and Settings behind icons  (notes/22);
+                the page, House and Settings behind icons  (notes/22);
                 app.js, sw.js and the manifest: the page installed as an
                 app, notices with it closed, nothing kept  (notes/44);
                 the list of conversations beside the chat, rename and
-                pin, the bell's notices  (notes/33);
+                pin, the bell's notices  (notes/33); the menu, the
+                colours, the icons and the fonts  (notes/45);
                 each card linked by the name the page was opened at, and
                 Yantra's with its token  (notes/23)
   editing.py    every settings file from the page: each program checks

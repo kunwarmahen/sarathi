@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/app-touch.png">
 <meta name="apple-mobile-web-app-title" content="Sarathi">
-<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fffef9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="page.css">
 <script src="md.js" defer></script>
 <script src="page.js" defer></script>
@@ -19,30 +19,40 @@
 <script src="vaani.js" defer></script>
 </head>
 <body>
+<h1 class="sr">Sarathi</h1>
 <div class="app">
-<aside class="side" id="side" aria-label="Your conversations" hidden>
-  <div class="side-head">
-    <div class="brand">
-      <img class="logo" src="favicon.svg" alt="">
-      <span class="mark" aria-hidden="true">सारथि</span>
-      <h1>Sarathi</h1>
-    </div>
-    <button type="button" class="icon" id="side-close" title="Hide the list" aria-label="Hide the list">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
-  </div>
-  <button type="button" class="new-chat" id="new-chat">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
-  <input type="search" id="convs-q" placeholder="Search your conversations"
-         spellcheck="false" aria-label="Search your conversations">
-  <nav id="convs" class="convs" aria-live="polite"></nav>
+<!-- the same menu beside every view; on a phone, along the bottom -->
+<nav class="rail" id="rail" aria-label="Sarathi" hidden>
+  <a href="#chat" id="rail-chat">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>Chat</a>
+  <a href="#notices" id="bell" title="Notices: what was sent to you, and questions waiting for your yes">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>Notices
+    <span class="bell-count" id="bell-count" hidden></span></a>
+  <a href="#pages" id="rail-pages">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>House</a>
+  <div class="rail-programs" id="rail-programs"></div>
+  <a href="#settings" id="rail-settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</a>
   <div class="account" id="account">
     <button type="button" class="account-button" id="account-open" aria-haspopup="menu" aria-expanded="false">
       <span class="avatar" id="account-avatar" aria-hidden="true"></span>
       <span class="account-name" id="account-name"></span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5"/></svg>
     </button>
     <div class="menu up" id="account-menu" role="menu" hidden></div>
   </div>
+</nav>
+<aside class="side" id="side" aria-label="Your conversations" hidden>
+  <div class="side-head">
+    <button type="button" class="new-chat" id="new-chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
+    <button type="button" class="icon" id="side-close" title="Hide the list" aria-label="Hide the list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
+  </div>
+  <label class="find">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+    <input type="search" id="convs-q" placeholder="Search" spellcheck="false"
+           aria-label="Search your conversations"></label>
+  <nav id="convs" class="convs" aria-live="polite"></nav>
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 
@@ -51,18 +61,12 @@
   <button type="button" class="icon" id="side-open" title="Show your conversations" aria-label="Show your conversations">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="bar-title"><span id="bar-title">New chat</span><span class="count" id="chat-state" aria-live="polite"></span></div>
-  <a href="#notices" class="icon bell" id="bell" title="Notices: what was sent to you, and questions waiting for your yes" aria-label="Notices">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-    <span class="bell-count" id="bell-count" hidden></span></a>
 </header>
 
 <main>
   <section id="signin" class="signin" aria-labelledby="h-signin" hidden>
-    <div class="brand signin-brand">
-      <img class="logo" src="favicon.svg" alt="">
-      <span class="mark" aria-hidden="true">सारथि</span>
-      <h1>Sarathi</h1>
-    </div>
+    <img class="chariot" src="chariot.svg" alt="Krishna driving Arjuna’s chariot" width="740" height="533">
+      <span class="word" lang="hi" aria-hidden="true">सारथि</span>
     <h2 id="h-signin">Sign in</h2>
     <p class="lede" id="signin-lede">To talk to your agents. The person who runs this
       house gave you your name; you chose the password.</p>
@@ -93,7 +97,8 @@
     <div id="lines" class="lines" role="log" aria-live="polite" tabindex="0"></div>
     <div id="past" class="lines past" tabindex="0" hidden></div>
     <div id="hello" class="hello" hidden>
-      <span class="mark" aria-hidden="true">सारथि</span>
+      <img class="chariot" src="chariot.svg" alt="Krishna driving Arjuna’s chariot" width="740" height="533">
+      <span class="word" lang="hi" aria-hidden="true">सारथि</span>
       <h2 id="hello-words">What can I do for you?</h2>
       <div class="suggest" id="suggest"></div>
     </div>
@@ -108,10 +113,6 @@
       </div>
       <div id="carry" class="carry" hidden></div>
       <form id="say" class="say">
-        <div class="agent-row">
-          <label class="sr" for="agent">Agent</label>
-          <select id="agent" class="agent-chip"></select>
-        </div>
         <div class="composer">
           <div class="plus-wrap">
             <button type="button" class="tool-button" id="plus" title="More: skills, teach, tools, schedules…"
@@ -122,7 +123,7 @@
           <div class="text-wrap">
             <div class="menu up slash" id="slash" role="listbox" aria-label="Words your agent answers" hidden></div>
             <label class="sr" for="text">Message</label>
-            <textarea id="text" rows="1" placeholder="Message your agent, or type / for its words"></textarea>
+            <textarea id="text" rows="1" placeholder="Ask for anything, or type / for shortcuts"></textarea>
           </div>
           <label class="tool-button" title="Add a picture or file">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
@@ -132,6 +133,10 @@
                   aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
             <span class="sr">Record a voice note</span></button>
+          <div class="agent-row">
+            <label class="sr" for="agent">Agent</label>
+            <select id="agent" class="agent-chip"></select>
+          </div>
           <button type="submit" class="send" title="Send (Enter)" aria-label="Send">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
         </div>
@@ -142,12 +147,12 @@
   </section>
 
   <section id="notices" class="view" aria-labelledby="h-notices" hidden>
+    <span class="word" lang="hi" aria-hidden="true">सूचना</span>
     <div class="section-head">
       <h2 id="h-notices">Notices</h2>
-      <button type="button" class="quiet" id="notices-read">Mark all read</button>
+      <p class="lede">What was sent to you without your asking, newest first.</p>
+      <button type="button" class="no" id="notices-read">Mark all read</button>
     </div>
-    <p class="lede">What your schedules, watches and Dvara sent you without your asking,
-      newest first. A question waiting for your yes stays in the chat that asked it.</p>
     <div id="notices-waiting"></div>
     <div id="notices-rows" class="notice-rows" aria-live="polite"></div>
     <details id="push" class="push" hidden>
@@ -194,45 +199,42 @@
   </dialog>
 
   <section id="pages" class="view" aria-labelledby="h-pages" hidden>
+    <span class="word" lang="hi" aria-hidden="true">घर</span>
     <div class="section-head">
-      <h2 id="h-pages">Your pages</h2>
-      <span class="count" id="facts" aria-live="polite"></span>
+      <h2 id="h-pages">House</h2>
+      <p class="lede" id="facts" aria-live="polite"></p>
     </div>
-    <p class="lede">Each program has a page of its own. Open one here and it opens
-      already signed in.</p>
-    <div id="pieces" class="cards"></div>
+    <div id="house-waiting"></div>
+    <div id="pieces" class="programs"></div>
   </section>
 
-  <section id="settings" class="view" aria-labelledby="h-settings" hidden>
-    <div class="section-head">
+  <section id="settings" aria-labelledby="h-settings" hidden>
+    <div class="settings-list">
       <h2 id="h-settings">Settings</h2>
+      <div class="tabs" role="tablist" aria-label="Settings" id="settings-tabs"></div>
+    </div>
+    <div class="settings-main">
       <span class="count" id="settings-state" aria-live="polite"></span>
+      <div id="settings-apply" class="ask apply" hidden></div>
+      <h2 id="settings-title"></h2>
+      <div id="settings-body"></div>
+      <div id="settings-said" class="meta" role="status"></div>
+      <section id="people" aria-labelledby="h-people" hidden>
+        <h2 id="h-people">Signing in here</h2>
+        <p class="lede">Invite someone and send them the link; they choose a password the first
+          time they open it. They get their own chat and notices, and nothing else on this page.</p>
+        <div id="people-list" class="people"></div>
+        <div id="people-said" class="meta" role="status"></div>
+      </section>
     </div>
-    <p class="lede">Everything you'd otherwise change in a settings file. Each program
-      checks a change before it's saved, and keeps the file before as a backup.</p>
-    <div id="settings-apply" class="warn apply" hidden></div>
-    <div class="tabs" role="tablist" id="settings-tabs"></div>
-    <div id="settings-body"></div>
-    <div id="settings-said" class="meta" role="status"></div>
   </section>
-  <section id="people" class="view" aria-labelledby="h-people" hidden>
-    <div class="section-head">
-      <h2 id="h-people">People in the house</h2>
-    </div>
-    <p class="lede">Everyone in Dvara's actors file can sign in here and talk to their
-      own agents, with their own allowance and rules. They see their chat and nothing
-      else on this page. Invite someone, send them the link, and they choose a password
-      the first time they open it. Add, change or remove people in Settings → People, above.</p>
-    <div id="people-list" class="people"></div>
-    <div id="people-said" class="meta" role="status"></div>
-  </section>
-</main>
-
 <footer class="foot" id="foot">
   <span id="updated"></span>
   <button type="button" class="linkish" id="version" title="Which commit of each project is running: Settings → Check" hidden></button>
-  <span id="foot-said">This page links, passes your chat to Dvara, signs in the people in the house, and changes your settings through the program each one belongs to.</span>
+  <span id="foot-said">Each program opens already signed in.</span>
 </footer>
+</main>
+
 </div>
 </div>
 <!-- one conversation laid out for "Save as PDF" (a row's menu) -->

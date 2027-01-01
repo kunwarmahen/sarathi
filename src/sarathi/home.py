@@ -210,7 +210,8 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
           "/md.js": ("md.js", "text/javascript; charset=utf-8"),
           "/page.css": ("page.css", "text/css; charset=utf-8"),
-          "/favicon.svg": ("favicon.svg", "image/svg+xml")}
+          "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          "/chariot.svg": ("chariot.svg", "image/svg+xml")}
 #: Each program's own icon (a copy of its favicon.svg), shown on its card.
 #: Smritikosh's (its dashboard's icon) is on the Memory card while
 #: memories are kept there.
@@ -222,9 +223,13 @@ STATIC.update({f"/icons/{n}.svg": (f"icons/{n}.svg", "image/svg+xml")
 STATIC.update({f"/icons/app-{n}.png": (f"icons/app-{n}.png", "image/png")
                for n in ("192", "512", "maskable", "touch")})
 
+#: The page's own fonts, so it asks nobody else for them (fonts/OFL.txt).
+STATIC.update({f"/fonts/{n}.woff2": (f"fonts/{n}.woff2", "font/woff2")
+               for n in ("mulish", "cormorant", "tiro-titles", "noto-hindi")})
+
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; "
           "connect-src 'self'; img-src 'self' data: blob:; media-src blob:; "
-          "manifest-src 'self'; worker-src 'self'; "
+          "font-src 'self'; manifest-src 'self'; worker-src 'self'; "
           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 
@@ -973,11 +978,11 @@ def _handler(server: HomeServer):
         def log_message(self, *_a: Any) -> None:
             pass
 
-        def _send(self, code: int, body: bytes, kind: str) -> None:
+        def _send(self, code: int, body: bytes, kind: str, keep: str = "no-store") -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", keep)
             self.send_header("X-Content-Type-Options", "nosniff")
             # the links carry keys: an address must not leak to the page opened
             self.send_header("Referrer-Policy", "no-referrer")
@@ -1116,7 +1121,9 @@ def _handler(server: HomeServer):
             if url.path in STATIC:
                 name, kind = STATIC[url.path]
                 return self._send(200, files("sarathi").joinpath("static", name)
-                                  .read_bytes(), kind)
+                                  .read_bytes(), kind,
+                                  # the fonts hold nobody's words, and are the same each time
+                                  "max-age=604800" if kind == "font/woff2" else "no-store")
             if url.path == "/api/settings":
                 return self._settings_get()
             if url.path == "/api/doctor":

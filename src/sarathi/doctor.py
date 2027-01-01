@@ -433,7 +433,7 @@ def _samay(data: dict, config: Any) -> list[Line]:
                   f"a schedule {row.get('outcome', 'failed').replace('_', ' ')} at "
                   f"{_when(row.get('at'))}: \"{row.get('prompt')}\""
                   + (f" -- {row['summary']}" if row.get("summary") else ""),
-                  "Samay's page (Your pages) shows the run and its schedule")
+                  "Samay's page (House) shows the run and its schedule")
              for row in recent.get("named") or []]
     more = int(recent.get("failed") or 0) - len(lines)
     if more > 0:

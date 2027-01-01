@@ -310,7 +310,7 @@ class TestThePagesCheck:
 
     def test_the_check_button_is_on_the_settings_page(self):
         js = (Path(doctor.__file__).parent / "static" / "settings.js").read_text()
-        assert '["check", "Check"]' in js and "/api/doctor" in js
+        assert '["check", "Check"' in js and "/api/doctor" in js
 
 
 def test_the_text_form_puts_each_fix_under_its_line():
