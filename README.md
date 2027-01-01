@@ -51,8 +51,9 @@ locking a backup ([notes/01](notes/01-five-names-one-answer.md),
 
 ## Setup
 
-**New to all of this? Start with [the tutorial](TUTORIAL.md):** from
-choosing a model to a helper that reads your mail and keeps a schedule,
+**New to all of this? [The quick start](QUICKSTART.md) is one page,** from
+nothing to a helper that answers you. **[The tutorial](TUTORIAL.md)** goes
+on from there: from choosing a model to a helper that reads your mail and keeps a schedule,
 in plain English.
 
 ```bash

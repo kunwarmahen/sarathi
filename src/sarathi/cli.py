@@ -186,7 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
                                "page, each with its status")
     home_cmd.add_argument("--host", default="127.0.0.1",
                           help="this computer only, unless you say otherwise")
-    home_cmd.add_argument("--port", type=int, default=8760)
+    home_cmd.add_argument("--port", type=int, help="(default: [pages] sarathi_port)")
     home_cmd.add_argument("--also-host", dest="also_host", metavar="ADDRESS",
                           help="listen on this address too, where phones at home reach "
                                "it (the door's window_host)")
@@ -576,18 +576,20 @@ def _serve_home(args) -> int:
     from sarathi.home import Chat, Home, HomeServer, backup_token, doctor_token, home_token
     from sarathi.people import People
 
+    port = args.port or 0
     try:
         config = load()
+        port = port or config.pages.home_port
         server = HomeServer(Home(config, _said, doctor=_doctor,
                                  backup=lambda: run_backup(ask=False).as_json()),
                             home_token(), doctor_key=doctor_token(),
                             backup_key=backup_token(), host=args.host,
-                            port=args.port, chat=Chat.for_config(config),
+                            port=port, chat=Chat.for_config(config),
                             people=People(), also_host=args.also_host)
     except OSError as exc:
         # already running (`sarathi up` starts it): its link is what was wanted
-        if exc.errno == errno.EADDRINUSE and _home_answers(args.port):
-            return _running_home(config, args.port)
+        if exc.errno == errno.EADDRINUSE and _home_answers(port):
+            return _running_home(config, port)
         print(f"error: {exc}", file=sys.stderr)
         return 2
     except (ConfigError, ValueError) as exc:

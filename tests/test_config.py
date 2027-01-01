@@ -63,6 +63,7 @@ def test_without_a_terminal_init_asks_for_the_provider_as_a_flag(world, capsys):
 def test_the_local_road_suggests_a_pulled_model_that_can_talk(world, monkeypatch):
     monkeypatch.setattr(first_run, "ollama_models", lambda root: [
         "nomic-embed-text:latest", "gemma4:12b", "qwen3.8:latest"])
+    monkeypatch.setattr(first_run, "ollama_holds", lambda root, model: None)
     assert first_run.run(init_args(provider="ollama"), interactive=False) == 0
     assert config.load().model == "qwen3.8:latest"
 
@@ -71,11 +72,36 @@ def test_the_local_road_offers_a_choice_and_never_an_embedding_model(world, monk
                                                                      capsys):
     monkeypatch.setattr(first_run, "ollama_models",
                         lambda root: ["nomic-embed-text:latest", "gemma4:12b", "qwen3.8:latest"])
+    monkeypatch.setattr(first_run, "ollama_holds", lambda root, model: None)
     answers = iter(["1", "2", ""])    # Enter at the memory question: the built-in file
     assert first_run.run(init_args(), ask=lambda q: next(answers), interactive=True) == 0
     assert config.load() == Config("ollama", "gemma4:12b")
     assert config.load().memory == "local"
     assert "nomic" not in capsys.readouterr().out
+
+
+def test_what_the_model_holds_is_written_down(world, monkeypatch, capsys):
+    """Yantra plans for 8192 tokens unless told, and shortened every talk."""
+    monkeypatch.setattr(first_run, "ollama_models", lambda root: ["helper:latest"])
+    monkeypatch.setattr(first_run, "ollama_holds", lambda root, model: 32768)
+    first_run.run(init_args(provider="ollama"), interactive=False)
+    assert config.load().context_window == 32768 and "32768 tokens" in capsys.readouterr().out
+
+
+def test_ollama_is_asked_what_a_model_was_made_to_hold(monkeypatch):
+    import io
+    asked = []
+
+    def answer(said):
+        def urlopen(request, timeout):
+            asked.append((request.full_url, request.data))
+            return io.BytesIO(said)
+        monkeypatch.setattr(first_run.urllib.request, "urlopen", urlopen)
+        return first_run.ollama_holds("http://o", "helper")
+    assert answer(b'{"parameters": "stop \\"x\\"\\nnum_ctx    32768"}') == 32768
+    assert asked == [("http://o/api/show", b'{"model": "helper"}')]
+    for said in (b"{}", b'{"parameters": "top_k 20"}', b"not json", b"[]"):
+        assert answer(said) is None
 
 
 def test_a_model_not_pulled_is_written_with_the_command_that_pulls_it(world, monkeypatch,

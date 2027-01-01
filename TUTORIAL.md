@@ -11,6 +11,9 @@ you.
 
 ---
 
+*In a hurry? [The quick start](QUICKSTART.md) is one page: a helper that
+answers, and nothing optional.*
+
 ## What you're setting up
 
 Nine small programs, each with one job. You'll use three of them today:
@@ -346,7 +349,9 @@ setu       up at http://127.0.0.1:8775/#token=…  (pid 3324170)
 sarathi    up at http://127.0.0.1:8760/#token=…  (pid 3324178)
 ```
 
-Open **http://127.0.0.1:8321/** in your browser. That's the helper. Try:
+Now run `sarathi home` and open the link it prints. That's your home
+page: open **Yantra** on it. That's the helper. (Its own address asks for
+its key until a browser has opened it from there once.) Try:
 
 * *"Anything from my accountant this week?"*
 * *"Every weekday at 8, tell me if anything in my mail needs me."*

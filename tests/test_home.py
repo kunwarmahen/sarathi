@@ -687,6 +687,28 @@ def test_sarathi_home_with_the_page_already_running_prints_its_links(keys, monke
     assert f"http://beast.local:{port}/#token={GOOD}" in said
 
 
+def test_sarathi_home_looks_at_the_port_sarathi_toml_says(keys, monkeypatch, capsys):
+    """With [pages] sarathi_port moved it still tried 8760."""
+    from dataclasses import replace
+
+    from sarathi import cli
+    from sarathi.config import render, settings_path
+
+    monkeypatch.setenv(ENV_TOKEN, GOOD)
+    running = HomeServer(Home(config(keys), lambda: {}), GOOD, port=0)
+    running.start()
+    try:
+        port = running.httpd.server_address[1]
+        here = config(keys)
+        settings_path().parent.mkdir(parents=True, exist_ok=True)
+        settings_path().write_text(render(replace(
+            here, pages=replace(here.pages, home_port=port))))
+        assert cli.main(["home"]) == 0
+    finally:
+        running.stop()
+    assert f"http://127.0.0.1:{port}/#token={GOOD}" in capsys.readouterr().out
+
+
 def test_sarathi_home_on_a_port_something_else_holds_is_still_an_error(keys, monkeypatch,
                                                                       capsys):
     import socket

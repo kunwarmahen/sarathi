@@ -74,6 +74,24 @@ def ollama_models(root: str, timeout: float = 3.0) -> list[str] | None:
     return [m["name"] for m in data.get("models", []) if isinstance(m, dict) and "name" in m]
 
 
+def ollama_holds(root: str, model: str, timeout: float = 3.0) -> int | None:
+    """The tokens ``model`` was made to hold (its num_ctx); None when it
+    doesn't say, and Ollama's own default applies."""
+    request = urllib.request.Request(f"{root}/api/show", method="POST",
+                                     data=json.dumps({"model": model}).encode(),
+                                     headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as reply:
+            said = json.load(reply).get("parameters")
+    except (OSError, ValueError, AttributeError):
+        return None
+    for line in str(said or "").splitlines():
+        key, _, value = line.strip().partition(" ")
+        if key == "num_ctx" and value.strip().isdigit():
+            return int(value.strip())
+    return None
+
+
 def chat_models(names: list[str]) -> list[str]:
     """Pulled models that can hold a conversation, the preferred one first."""
     talk = [n for n in names if "embed" not in n]
@@ -108,7 +126,7 @@ def run(args, *, ask: Callable[[str], str] = input,
             return 2
 
     said: list[str] = []
-    model = args.model
+    model, window = args.model, None
     if provider == "ollama":
         root = ollama_root(args.base_url)
         pulled = ollama_models(root)
@@ -131,6 +149,11 @@ def run(args, *, ask: Callable[[str], str] = input,
                             f"`ollama pull {PREFERRED_LOCAL}`")
             elif model not in pulled:
                 said.append(f"{model} is not pulled yet: `ollama pull {model}`")
+            else:
+                # without it Yantra plans for 8192 and shortens a talk early
+                window = ollama_holds(root, model)
+                if window:
+                    said.append(f"it holds {window} tokens, and Yantra will use them")
     else:
         key = KEY_NAMES[provider]
         if os.environ.get(key):
@@ -147,6 +170,7 @@ def run(args, *, ask: Callable[[str], str] = input,
                         "`sarathi init --force` in a terminal to type it")
 
     config = Config(provider=provider, model=model, base_url=args.base_url,
+                    context_window=window,
                     web_port=args.web_port or DEFAULT_WEB_PORT,
                     clock_on=not args.no_clock,
                     clock_port=args.clock_port or DEFAULT_CLOCK_PORT,
