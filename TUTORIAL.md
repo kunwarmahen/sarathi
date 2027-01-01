@@ -1165,7 +1165,7 @@ Open that on your phone, once. Every
 card on it now opens on your phone. The **Yantra** card carries Yantra's
 own token, so open Yantra from there the first time on each device.
 `sarathi up` prints a longer `ufw` line naming every page's port (8792
-among them: the sign-in window for Yantra's page, so **connect** and
+among them: the sign-in window for Yantra's page, so **Connect** and
 **Another site?** there work from your phone too); run it. Dvara's own port and Smritikosh's server and databases stay on this computer. If
 your Android phone can't open `.local` names, use the computer's
 address in place of the name, in the link and in `name`.
@@ -2188,7 +2188,7 @@ conversations as **tests**, and let them be asked again every night.
 
 **Keep one.** When an answer was right *and you checked it*:
 
-* on Yantra's page: **History** → open the conversation → **keep as a
+* on Yantra's page: **History** → open the conversation → **Keep as a
   test**. Type a few words the answer must say (for example `May 20,
   refund`), or leave it empty;
 * on Telegram or the home page chat: send `/keep test May 20, refund`
@@ -2205,10 +2205,10 @@ email is sent and nothing is bought, because every tool answers from
 what it said when you kept the test.
 
 **Changed your mind about one?** On the card, **See and delete them on
-Yantra's page** lists them all with how each did. **delete** takes one
+Yantra's page** lists them all with how each did. **Delete** takes one
 back (the conversation stays in History). In a chat: `/tests`, then
 `/tests delete 2`. To keep an earlier answer rather than the last, use
-the small *keep this answer as a test* link under it in History, or
+the small *Keep this answer as a test* link under it in History, or
 `/chats test 2 turn 1` in a chat.
 
 **What you'll see.** The card shows the last night's result:
@@ -2834,8 +2834,8 @@ may act without asking), and what it seems to have gone by about you.
 **Seeing what went wrong, step by step.** When an answer isn't right,
 look at what the agent actually did. Send `/steps` in the chat for your
 last turn: each tool, what it was given, what came back, how long it
-took, and who said yes. On Yantra's page, every answer has a **steps**
-link. In **Household**, each turn under **What they did** has **Step by
+took, and who said yes. On Yantra's page, every answer has a **Step by
+step** link. In **Household**, each turn under **What they did** has **Step by
 step**. In **Schedules**, each run has **Steps**.
 To report a bug, Yantra's page and Dvara's page (for your own runs) make
 a file of it. It holds what the tools read, so look before you send it.
@@ -2932,7 +2932,7 @@ the process road; `journalctl --user -u sarathi-yantra` (or `-door`,
 | A marketplace you run for others (only with `market_port`) | `~/.vidhi-market/`: its reviewers, what waits for review, and what it lists, signed; the backup takes it |
 | What was done on each phone, your phone rules, and Sparsh's page key | Sparsh's folder, `~/.sparsh/` (each phone's steps in `phones/<phone>/actions.jsonl`; `rules.toml`; `page.token`, only you) |
 | What the helper remembers about you | `~/.local/state/yantra/`, or with Smritikosh on, its database (the `smritikosh-pgdata` volume) |
-| Your conversations on Yantra's page, for its **history** button | `~/.local/state/yantra/conversations.sqlite` |
+| Your conversations on Yantra's page, for its **History** button | `~/.local/state/yantra/conversations.sqlite` |
 | Conversations kept as tests, and each night's result | `~/.local/state/yantra/tests/` (yours by agent; each person's under `people/`; last night in `last.json`) |
 | Your Smritikosh key, for the helper | `~/.config/sarathi/secrets.env`, as `SMRITIKOSH_API_KEY` |
 | Each person's Smritikosh key, for Dvara | `~/dvara/state/memory.json` (only you can read it) |

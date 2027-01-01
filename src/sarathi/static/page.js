@@ -78,7 +78,8 @@ const jobOf = (p) => JOBS[p.name] || p.title;
 // is told where the house is and what the menu says, never another
 // program's key: its menu comes back here as "#open=vidhi", and this page,
 // which has the keys, sends you on (openAsked).
-const HAS_MENU = new Set(["samay", "prahari", "vidhi", "setu", "vaani", "sparsh", "dvara"]);
+const HAS_MENU = new Set(["samay", "prahari", "vidhi", "setu", "vaani", "sparsh", "dvara",
+                          "yantra"]);
 let menuNow = "";
 
 const openOf = (p) => !HAS_MENU.has(p.name) ? p.open
@@ -212,8 +213,8 @@ function testsCard(t, yantra) {
     action,
     // the list itself, with delete, is Yantra's: its tests, its page
     t.suites && yantra && yantra.up
-      ? h("a.open", { href: yantra.open + "#tests", target: "_blank",
-                      rel: "noopener noreferrer" }, "See and delete them on Yantra's page")
+      ? h("a.open", { href: openOf({ ...yantra, open: yantra.open + "#tests" }),
+                      ...tabOf(yantra) }, "See and delete them on Yantra's page")
       : null,
     tests.said ? h("div.meta", { role: "status" }, tests.said) : null);
 }
