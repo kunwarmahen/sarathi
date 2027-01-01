@@ -42,7 +42,7 @@ def test_up_starts_both_with_what_was_found_and_the_same_model(stage, capsys):
     assert code == 0, out
     web, clock = stage["ports"]["web"], stage["ports"]["clock"]
     assert f"yantra     up at http://127.0.0.1:{web}/" in out
-    assert f"samay      up at http://127.0.0.1:{clock}/#token=t0k3n" in out
+    assert f"samay      up at http://127.0.0.1:{clock}/#token=…" in out
     bin_dir = stage["world"] / "bin"
     page = seen(stage, "yantra")
     assert page["argv"] == ["--web", "--host", "127.0.0.1", "--port", str(web),
@@ -74,7 +74,8 @@ def test_logs_and_records_that_hold_a_token_are_the_owners_alone(stage, capsys):
     for folder in (services.log_path("samay").parent, services.state_dir() / "run"):
         assert stat.S_IMODE(folder.stat().st_mode) == 0o700
     _, out = run(capsys, "status")
-    assert "samay      running at http://127.0.0.1:" in out and "#token=t0k3n" in out
+    assert "samay      running at http://127.0.0.1:" in out
+    assert "#token=…" in out and "t0k3n" not in out
 
 
 def test_a_second_up_starts_nothing_new(stage, capsys):

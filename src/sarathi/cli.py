@@ -59,6 +59,7 @@ import argparse
 import errno
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import replace
@@ -176,8 +177,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     subs.add_parser("image", help="build the image for the podman road, from the "
                                   "checkouts' committed code")
-    subs.add_parser("up", help="start Yantra, Samay and Dvara (when on), "
-                               "and their pages")
+    up = subs.add_parser("up", help="start Yantra, Samay and Dvara (when on), "
+                         "and their pages")
     down = subs.add_parser("down", help="stop what `sarathi up` started")
     down.add_argument("--remove", action="store_true",
                       help="podman road: also remove the units, so nothing starts at login")
@@ -201,6 +202,9 @@ def build_parser() -> argparse.ArgumentParser:
     status = subs.add_parser("status", help="what is here, and what each piece says")
     status.add_argument("--json", dest="json_out", action="store_true",
                         help=f"print {FORMAT} instead of lines")
+    for each in (up, status):
+        each.add_argument("--keys", action="store_true",
+                          help="show each page's key in its address (hidden otherwise)")
     doctor = subs.add_parser("doctor", help="what's wrong, and the line that fixes it")
     doctor.add_argument("--json", dest="json_out", action="store_true",
                         help="print sarathi.doctor.v1 instead of lines")
@@ -303,6 +307,23 @@ def _lines(found: list[Found]) -> list[str]:
         elif f.said:
             out.append(f"{pad}{f.said}")
     return out
+
+
+#: A page's key, as its address carries it (never the "…" it is shown as).
+KEY = re.compile(r"([#?&]token=)[A-Za-z0-9_.~%-]+")
+HOW_TO_OPEN = ("keys are hidden (…): `sarathi home` prints the one link that opens "
+               "every page; --keys shows each")
+
+
+def _veiled(text: str, keys: bool, hint: bool = True) -> str:
+    """``text`` with every page's key as "…", and how to open the pages.
+    What `status` and `up` print is pasted into chats, kept in logs and
+    seen over a shoulder, and a key there opens the page for anyone on the
+    home network. ``keys``: as it is, because the person asked."""
+    if keys:
+        return text
+    out, hidden = KEY.subn(r"\1…", text)
+    return f"{out}\n{HOW_TO_OPEN}" if hidden and hint else out
 
 
 def _running_lines(started: list[dict]) -> list[str]:
@@ -1017,7 +1038,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 lines, ok = services.up(config, {f.sibling.name: f for f in found})
             lines += _iphone_up(config, found)
-            print("\n".join(lines))
+            print(_veiled("\n".join(lines), args.keys))
             return 0 if ok else 1
     except ConfigError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -1036,11 +1057,12 @@ def main(argv: list[str] | None = None) -> int:
             print(doctor.text(lines, colour=sys.stdout.isatty()))
         return 0 if doctor.report(lines)["ok"] else 1
     if args.json_out:
-        print(json.dumps({"format": FORMAT, "version": version.own()[0],
-                          "commit": version.own()[1], "ok": _ok(found),
-                          "siblings": [f.as_json() for f in found], "started": started,
-                          "memory": memory}))
+        said = json.dumps({"format": FORMAT, "version": version.own()[0],
+                           "commit": version.own()[1], "ok": _ok(found),
+                           "siblings": [f.as_json() for f in found], "started": started,
+                           "memory": memory})
+        print(_veiled(said, args.keys, hint=False))
     else:
         tail = ["", memory["said"]] if memory else []
-        print("\n".join(_lines(found) + _running_lines(started) + tail))
+        print(_veiled("\n".join(_lines(found) + _running_lines(started) + tail), args.keys))
     return 0 if _ok(found) else 1

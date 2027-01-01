@@ -34,8 +34,14 @@ def test_setus_page_and_the_home_page_start_with_their_keys_shown(stage, capsys)
     ports = pages_on(stage)
     code, out = run(capsys, "up")
     assert code == 0, out
-    assert f"setu       up at http://127.0.0.1:{ports['setu']}/#token=k-setu" in out
+    assert f"setu       up at http://127.0.0.1:{ports['setu']}/#token=…" in out
+    assert "k-setu" not in out and "`sarathi home`" in out     # hidden until asked for
     assert f"sarathi    up at http://127.0.0.1:{ports['home']}/#token=" in out
+    for command in ("up", "status"):
+        assert "#token=k-setu" in run(capsys, command, "--keys")[1]
+        assert "k-setu" not in run(capsys, command)[1]
+    asked = json.loads(run(capsys, "status", "--json")[1])      # still JSON, and hidden
+    assert "#token=…" in next(r for r in asked["started"] if r["name"] == "setu")["address"]
     assert seen(stage, "setu")["argv"] == ["serve", "--port", str(ports["setu"])]
     assert "dvara-page" not in services.records()          # no door, no owner page
     assert "sparsh" not in services.records()              # no phone, no phones' page
@@ -51,7 +57,7 @@ def test_sparshs_page_starts_with_the_phone_on_and_sees_the_same_phones(stage, c
     ports = pages_on(stage, PHONES)
     code, out = run(capsys, "up")
     assert code == 0, out
-    assert f"sparsh     up at http://127.0.0.1:{ports['sparsh']}/#token=k-sparsh" in out
+    assert f"sparsh     up at http://127.0.0.1:{ports['sparsh']}/#token=…" in out
     page = seen(stage, "sparsh")
     assert page["argv"] == ["serve", "--port", str(ports["sparsh"])]
     # the phones by the names Yantra's page is given, and which is spare

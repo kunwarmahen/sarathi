@@ -356,8 +356,10 @@ run and *what* it will do, and wait for your yes before saving it. After
 that, Samay's clock does it every weekday at 8, whether or not the page
 is open. If a run needs your yes for something you didn't allow up
 front (a schedule to turn a light off, say), it asks you on Telegram and
-on the home page's chat, rather than giving up. Its own page (the `clock` address above, token included) lists
-every schedule and every run.
+on the home page's chat, rather than giving up. Its own page lists
+every schedule and every run. The `…` in the addresses above is each
+page's key, hidden: `sarathi home` prints the one link that opens them
+all.
 
 When you're done:
 
@@ -380,8 +382,8 @@ settings) and, once you turn Dvara on in Step 6,
 Dvara's (your door: who's on it, every turn your agents took and how
 each came in — Telegram, the web, a Samay schedule or the terminal —
 their files and schedules, and the questions your agents are asking
-you). Open that address and bookmark
-it. It shows whether each page is running and opens any of them already
+you). `sarathi home` prints its
+address with its key: open that and bookmark it. It shows whether each page is running and opens any of them already
 signed in. Its **Memory** card says where the helper keeps what it
 remembers about you, and once you've done Step 7 it switches between the
 two.

@@ -182,8 +182,9 @@ setu       up at http://127.0.0.1:8775/#token=…  (pid 3324170)
 sarathi    up at http://127.0.0.1:8760/#token=…  (pid 3324178)
 ```
 
-Each line names the project it started. Open the `sarathi` one: it
-links to all the others. With Dvara on, its line is the one without an
+Each line names the project it started, its page's key hidden as `…`.
+Run `sarathi home` and open the link it prints: that page links to all
+the others, signed in (`sarathi up --keys` shows each page's own). With Dvara on, its line is the one without an
 address to open, `dvara      up on 8770 (no page here; yours is
 dvara-page, below)`, because Dvara's port answers Samay and its own
 page, not a browser ([notes/09](notes/09-each-by-its-own-name.md)).
@@ -1059,6 +1060,10 @@ memories are yours.
 After `sarathi up`, `status` also lists what it started, and whether
 each one is still running. If one has exited, it shows the end of its
 log.
+
+Each page's key is shown as `#token=…` by `up` and `status`, since what
+they print gets pasted and logged. `sarathi home` prints the one link that
+opens every page; `--keys` on either shows each page's own.
 
 `sarathi status --json` prints the same as `sarathi.status.v1`, with each
 sibling's own status object inside. The exit status is 0 when Yantra,
