@@ -107,7 +107,7 @@ def test_the_door_is_given_the_phone_for_its_one_person(host):
 def test_the_image_takes_sparsh_beside_the_others():
     assert "sparsh" in podman.OPTIONAL_CHECKOUTS
     containerfile = (Path(podman.__file__).with_name("Containerfile")).read_text()
-    assert "platform-tools-latest-linux.zip" in containerfile
+    assert "platform-tools_r" in containerfile
     assert "ln -s /opt/sparsh/.venv/bin/sparsh /usr/local/bin/" in containerfile
 
 

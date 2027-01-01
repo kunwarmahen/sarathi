@@ -318,6 +318,42 @@ def test_the_image_is_built_for_this_machine_whatever_the_base_tags_hold(host, m
     assert built[0][built[0].index("--platform") + 1] == "linux/amd64"
 
 
+def test_a_build_keeps_the_image_before_and_clears_only_sarathis_own(host, monkeypatch,
+                                                                     capsys):
+    """rebuild.sh removed every unnamed image on the computer: 574 of the
+    581 there were other projects'."""
+    ids, asked = iter(["old", "new"]), []
+
+    def run(argv, **_kw):
+        asked.append(argv)
+        out = "stale1\nstale2\nstale1\n" if argv[1] == "images" else ""
+        return subprocess.CompletedProcess(argv, int(argv[1:] == ["rmi", "stale2"]), out, "")
+
+    monkeypatch.setattr(podman, "stage", lambda into, env=None, config=None: [])
+    monkeypatch.setattr(podman.shutil, "which", lambda name: None)
+    monkeypatch.setattr(podman.subprocess, "run", lambda argv, **kw:
+                        subprocess.CompletedProcess(argv, 0))
+    monkeypatch.setattr(podman, "image_id", lambda _of: next(ids))
+    monkeypatch.setattr(podman, "run", run)
+    assert podman.build() == 0
+    assert ["podman", "tag", "old", podman.PREVIOUS] in asked
+    listing = next(a for a in asked if a[1] == "images")
+    assert "label=sarathi.build" in listing and "dangling=true" in listing
+    assert [a[2] for a in asked if a[1] == "rmi"] == ["stale1", "stale2"]
+    assert "removed 1 older image of" in capsys.readouterr().out    # one was in use
+
+
+def test_the_image_is_made_of_named_versions():
+    """A rebuild changes what a commit changed: Smritikosh's server once ran
+    95 packages its tests had never seen."""
+    import re
+    text = Path(podman.__file__).with_name("Containerfile").read_text()
+    assert re.search(r"pip install --no-cache-dir uv==\d", text)
+    assert "platform-tools-latest" not in text and "sha256sum -c" in text
+    syncs = [x for x in text.splitlines() if "uv sync" in x and not x.startswith("#")]
+    assert len(syncs) >= 9 and all("--frozen" in x for x in syncs)
+
+
 def test_every_container_gets_room_for_a_browser_and_a_wall_for_a_connector(host, world):
     """bubblewrap mounts a fresh /proc; masked, the kernel refuses it."""
     with_door_secrets(world)

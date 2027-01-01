@@ -219,6 +219,8 @@ from sarathi.services import (OLD_NAMES, WIDTH, alive, answers, door_problems,
 from sarathi.siblings import beside_dir
 
 IMAGE = "localhost/sarathi:latest"
+#: The one a build replaced: what was running before, if the new one is bad.
+PREVIOUS = "localhost/sarathi:previous"
 IN_IMAGE = "/usr/local/bin"
 CHECKOUTS = ("yantra", "setu", "samay")
 #: Built into the image when its checkout is there: the door needs dvara,
@@ -362,6 +364,8 @@ def platform() -> str:
 
 
 def build(engine: str = "podman", config: Config | None = None) -> int:
+    from sarathi.version import LABEL
+
     with tempfile.TemporaryDirectory(prefix="sarathi-build-") as tmp:
         print("building from:")
         for line in stage(Path(tmp), config=config):
@@ -374,13 +378,19 @@ def build(engine: str = "podman", config: Config | None = None) -> int:
         # each project's commit, on the image itself: `sarathi version` and
         # the home page read it back without starting a container
         stamp = Path(tmp) / BUILD_FILE
-        label = ["--label", f"sarathi.build={stamp.read_text()}"] if stamp.exists() else []
+        label = ["--label", f"{LABEL}={stamp.read_text()}"] if stamp.exists() else []
+        before = image_id(IMAGE) if engine == "podman" else ""
         code = subprocess.run([engine, "build", "--platform", platform(), "-t", IMAGE,
                                "--build-arg",
                                f"HOST_BROWSER={'.'.join(map(str, here or ()))}", *voice,
                                *label, tmp],
                               check=False).returncode
     if code == 0:
+        if before and before != image_id(IMAGE):
+            run([engine, "tag", before, PREVIOUS])
+            print(f"\nthe image before this one is kept as {PREVIOUS}")
+        if engine == "podman" and (gone := tidy()):
+            print(f"removed {gone} older image{'s' * (gone != 1)} of Sarathi's")
         inside = run([engine, "run", "--rm", "--entrypoint", "/usr/local/bin/sarathi-browser",
                       IMAGE, "--version"]).stdout.strip()
         print(f"\nbrowser in the image: {inside or 'none found'}")
@@ -389,6 +399,19 @@ def build(engine: str = "podman", config: Config | None = None) -> int:
         said = [v.removesuffix(".onnx") for v in voices if v.endswith(".onnx")]
         print(f"voices in the image:  {', '.join(said) or 'none (answers stay words)'}")
     return code
+
+
+def tidy() -> int:
+    """Sarathi's own images that no name points at any more, removed; how
+    many went. ONLY OURS: they carry the label a build puts on. A computer
+    that builds other things has their unnamed layers too, hundreds of
+    them, and those are theirs to clear. One a container still runs is
+    refused by podman, and left."""
+    from sarathi.version import LABEL
+
+    old = run(["podman", "images", "--quiet", "--no-trunc", "--filter", "dangling=true",
+               "--filter", f"label={LABEL}"]).stdout.split()
+    return sum(run(["podman", "rmi", image]).returncode == 0 for image in dict.fromkeys(old))
 
 
 def image_id(of: str) -> str:

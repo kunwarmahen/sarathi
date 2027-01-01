@@ -956,7 +956,8 @@ def _disk(probes: Probes) -> list[Line]:
                               "will fail to save", "free some space (podman image prune "
                               "clears old images)"))
         elif free < DISK_AMBER:
-            lines.append(Line("amber", "disk", size, "podman image prune clears old images"))
+            lines.append(Line("amber", "disk", size, "podman image prune clears unnamed images, "
+                              "every project's"))
         else:
             lines.append(Line("green", "disk", size))
     return lines

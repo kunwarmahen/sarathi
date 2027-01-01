@@ -12,6 +12,13 @@
 # project keeps its own environment under /opt, as on a desktop, so their
 # dependencies never have to agree; /usr/local/bin holds one link to each.
 #
+# THE SAME VERSIONS EACH TIME. A rebuild changes what your commits change.
+# Each project installs from its uv.lock (--frozen), and uv, adb and Piper
+# are named by version here; to move one, change its line. Two things are
+# meant to move: Debian's packages and Python's patch releases (security
+# fixes, when the base is pulled again), and Chrome, which has to keep up
+# with the one on your desktop (HOST_BROWSER, below).
+#
 # The image carries code only. Keys, sign-ins, schedules and memories are
 # mounted at run time by the units `sarathi up` writes.
 
@@ -66,12 +73,15 @@ RUN echo "this machine's browser: ${HOST_BROWSER:-none}" \
  && mkdir -p -m 1777 /tmp/.X11-unix
 # adb, for a phone reached over Wi-Fi (Sparsh, below). Wireless
 # debugging (`adb pair`) needs adb 30 or newer. Google's platform-tools
-# where Google ships them (amd64), the newest; elsewhere Debian's, which
-# in trixie is 34 and pairs too.
+# where Google ships them (amd64), by version and checked against its sum;
+# elsewhere Debian's, which in trixie is 34 and pairs too.
+ARG ADB_VERSION=37.0.3
+ARG ADB_SHA256=214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1
 RUN apt-get update && apt-get install -y --no-install-recommends unzip \
  && if [ "$(dpkg --print-architecture)" = amd64 ]; then \
       curl -fsSL -o /tmp/pt.zip \
-        https://dl.google.com/android/repository/platform-tools-latest-linux.zip && \
+        "https://dl.google.com/android/repository/platform-tools_r${ADB_VERSION}-linux.zip" && \
+      echo "${ADB_SHA256}  /tmp/pt.zip" | sha256sum -c - && \
       unzip -q /tmp/pt.zip -d /opt && rm /tmp/pt.zip && \
       ln -s /opt/platform-tools/adb /usr/local/bin/adb; \
     else \
@@ -84,7 +94,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends unzip \
 # client to a site, where Playwright's own build announces itself.
 ENV YANTRA_BROWSER_EXECUTABLE=/usr/local/bin/sarathi-browser
 
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir uv==0.14.0
 # Copies, not hard links into uv's cache (which is not in the image), and
 # the Python this image already has.
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1
@@ -177,10 +187,13 @@ RUN if [ -f /opt/sparsh/pyproject.toml ]; then \
 # Smritikosh, the memory server, when `sarathi smritikosh` set one up (an
 # empty folder otherwise): its server runs from this image as a container
 # of its own, and Yantra's and Dvara's containers start `smritikosh-mcp`,
-# the small program that reaches it. The mcp extra is that program.
+# the small program that reaches it. The mcp extra is that program. A
+# checkout from before it kept its uv.lock in git still installs, with
+# whatever is newest.
 COPY smritikosh/ /opt/smritikosh/
 RUN if [ -f /opt/smritikosh/pyproject.toml ]; then \
-      cd /opt/smritikosh && uv sync --no-dev --extra mcp && \
+      cd /opt/smritikosh && \
+      uv sync $([ -f uv.lock ] && echo --frozen) --no-dev --extra mcp && \
       ln -s /opt/smritikosh/.venv/bin/smritikosh-mcp /usr/local/bin/; \
     fi
 
