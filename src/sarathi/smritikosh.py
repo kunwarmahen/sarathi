@@ -343,6 +343,16 @@ def container(name: str) -> dict[str, Any] | None:
         return None
 
 
+def house_container(name: str) -> dict[str, Any] | None:
+    """The podman road's own container for ``name`` ("smritikosh-db",
+    "smritikosh-neo4j"...) when it is running, else None. It serves the
+    plain container's data, so the two must never run at once."""
+    from sarathi.podman import UNITS
+
+    found = container(UNITS[name])
+    return found if found and (found.get("State") or {}).get("Running") else None
+
+
 def volume_of(found: dict[str, Any]) -> str | None:
     for mount in found.get("Mounts") or []:
         if mount.get("Destination") == "/var/lib/postgresql/data" and mount.get("Name"):
@@ -373,6 +383,10 @@ def start_database(kosh: Smritikosh, db: Database, say: Callable[[str], None] | 
     """The plain container, started (made first when there is none).
     Returns the settings with the volume it really uses."""
     say = say or (lambda _line: None)
+    if house_container("smritikosh-db") is not None:
+        # two servers on one data folder would ruin it
+        raise SetupError("Smritikosh's database is already running as one of Sarathi's "
+                         "containers: stop it first with `sarathi down`")
     found = container(kosh.database)
     if found is None:
         if listening(kosh.db_port):
@@ -558,6 +572,10 @@ def settle_extras(kosh: Smritikosh, checkout: Path, say: Callable[[str], None],
         if extra.name == "mongodb" and not held.get("MONGODB_DB_NAME"):
             added["MONGODB_DB_NAME"] = "smritikosh_audit"
         named = getattr(kosh, extra.name)
+        if house_container(f"smritikosh-{extra.name}") is not None:
+            say(f"{extra.name:<10} already running, as one of Sarathi's containers (on {port})")
+            names[extra.name] = named
+            continue
         found = store_container(extra, port, named)
         if found is None:
             if listening(port):
@@ -990,8 +1008,16 @@ def setup(config: Config, *, local: bool = False, full: bool | None = None,
 
     db = settle_dotenv(road, checkout, say, pulled=pulled, cloud_key=cloud_key)
     kosh = replace(config.smritikosh, checkout=str(checkout), db_port=db.port)
-    kosh = start_database(kosh, db, say)
-    migrate(checkout, say)
+    house = house_container("smritikosh-db") if config.road == "podman" else None
+    if house is not None:
+        # Everything is up already. Its server brings the tables up to date
+        # as it starts; done here, they would change under the running one.
+        kosh = replace(kosh, volume=volume_of(house) or kosh.volume)
+        say(f"database   already running, as one of Sarathi's containers (volume {kosh.volume})")
+        say("tables     its server brings them up to date as it starts")
+    else:
+        kosh = start_database(kosh, db, say)
+        migrate(checkout, say)
     build_dashboard(kosh, checkout, say)
     if full if full is not None else config.smritikosh.full:
         kosh = settle_extras(kosh, checkout, say)

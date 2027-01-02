@@ -474,6 +474,56 @@ def test_a_checkout_you_named_that_doesnt_open_it_is_refused_not_overridden(
     assert "checkout" not in seen
 
 
+# ---- Sarathi's own containers already running on that data ---------------------------
+
+
+@pytest.fixture
+def house_up(world, monkeypatch, tmp_path):
+    """The podman road after `sarathi up --full`: the units' containers run,
+    the plain ones they took over from are stopped."""
+    checkout = a_checkout(tmp_path / "kosh", "the-old-one")
+    (checkout / "ui").mkdir()
+    names = {podman.UNITS[n] for n in ("smritikosh-db", "smritikosh-neo4j",
+                                       "smritikosh-mongodb", "smritikosh-redis")}
+    monkeypatch.setattr(smritikosh, "container", lambda name: {
+        **DB, "Name": name, "State": {"Running": name in names}})
+    ran: list[list[str]] = []
+    monkeypatch.setattr(smritikosh, "run", lambda argv, **kw: ran.append(argv)
+                        or subprocess.CompletedProcess(argv, 0, "", ""))
+    real_which = smritikosh.shutil.which
+    monkeypatch.setattr(smritikosh.shutil, "which", lambda name, **kw: (
+        "/usr/bin/podman" if name == "podman" else real_which(name, **kw)))
+    for step in ("sync", "build_dashboard", "people_keys"):
+        monkeypatch.setattr(smritikosh, step, lambda *a, **kw: None)
+    monkeypatch.setattr(smritikosh, "own_key", lambda *a: "sk-mine")
+    monkeypatch.setattr(smritikosh, "find_checkout", lambda config: (checkout, "sarathi.toml"))
+    monkeypatch.setattr(smritikosh, "settle_dotenv", lambda *a, **kw: (
+        smritikosh.Database.parse(smritikosh.read_dotenv(checkout / ".env")["POSTGRES_URL"])))
+    monkeypatch.setattr(smritikosh.Api, "alive", lambda self: True)
+    return replace(ON, road="podman", smritikosh=replace(
+        SET_UP, checkout=str(checkout), full=True, neo4j="neo4j_container")), ran
+
+
+def test_set_up_again_while_the_containers_run_it_uses_them_and_starts_nothing(house_up):
+    config, ran = house_up
+    said: list[str] = []
+    done = smritikosh.setup(config, say=said.append, interactive=False)
+    assert not [a for a in ran if a[:2] in (["podman", "start"], ["podman", "run"],
+                                            ["podman", "stop"])]
+    assert not any("alembic" in a[0] for a in ran)     # not under the running server
+    assert any("database" in s and "one of Sarathi's containers" in s for s in said)
+    assert done.smritikosh.volume == "pgdata" and done.smritikosh.full
+    assert done.smritikosh.neo4j == "neo4j_container"    # the one the unit was copied from
+
+
+def test_a_second_database_on_the_same_data_is_never_started(house_up):
+    config, ran = house_up
+    db = smritikosh.Database.parse("postgresql://smritikosh:x@localhost:5433/smritikosh")
+    with pytest.raises(smritikosh.SetupError, match="`sarathi down`"):
+        smritikosh.start_database(config.smritikosh, db)
+    assert ran == []
+
+
 # ---- Neo4j, MongoDB and Redis (--full) ----------------------------------------------
 
 YOURS = {

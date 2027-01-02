@@ -473,6 +473,12 @@ memory: smritikosh (in ~/.config/sarathi/sarathi.toml)
 next: `sarathi up`
 ```
 
+Run it again whenever you like. On the Podman road, with everything
+already up, it uses Sarathi's own containers and starts and stops
+nothing; the tables are left to the server, which brings them up to date
+as it starts. Two databases are never run on one data folder: `restore`
+asks for `sarathi down` first.
+
 It does every step of Yantra's SMRITIKOSH.md, each skipped when already
 done: Smritikosh's checkout (`SARATHI_SMRITIKOSH`, beside the others, or
 cloned there), its programs, its `.env` (the local road with Ollama, or
